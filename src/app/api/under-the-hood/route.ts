@@ -69,7 +69,7 @@ export async function GET(req: NextRequest) {
     });
   } catch {
     return Response.json(
-      { error: "Coingecko didn't answer in time. Try again." },
+      { error: "Coingecko couldn't be reached just now. Try again in a moment." },
       { status: 504 },
     );
   }

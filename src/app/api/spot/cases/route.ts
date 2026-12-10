@@ -6,8 +6,10 @@ import snapshot from "@/data/snapshots/spot-deck.json";
 export async function GET() {
   await connection();
   try {
+    // The CDN serves the last deck instantly and rebuilds it in the background,
+    // so visitors never wait for the ~10 s cold build.
     const deck = await buildDeck();
-    return Response.json(deck, { headers: { "cache-control": "public, s-maxage=120, stale-while-revalidate=600" } });
+    return Response.json(deck, { headers: { "cache-control": "public, s-maxage=600, stale-while-revalidate=86400" } });
   } catch (e) {
     const snap = snapshot as unknown as SpotDeck | { cases: [] };
     if (snap.cases.length > 0) return Response.json({ ...(snap as SpotDeck), source: "snapshot" } satisfies SpotDeck);

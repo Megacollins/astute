@@ -21,7 +21,7 @@ export async function GET() {
       asOf: new Date(r.storedAt).toISOString(),
       source: "live",
     };
-    return Response.json(body);
+    return Response.json(body, { headers: { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
   } catch {
     const bonk = (spotSnapshot as { cases: Array<{ coinId: string; coinName: string; symbol: string; official: { address: string; imageUrl: string | null }; asOf: string }> }).cases.find((c) => c.coinId === "bonk");
     if (!bonk) return Response.json({ error: "Market data unavailable" }, { status: 503 });
