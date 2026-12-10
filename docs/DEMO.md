@@ -8,7 +8,8 @@ The money figures are live, so **read the numbers off the screen** rather than m
 1. **Clean slate:** open the site, press F12, go to Application, choose "Clear site data", then reload. Progress lives only in the browser.
 2. **Wallet:** in Phantom, turn on Settings → Developer settings → Testnet mode and choose **Solana devnet**. Use an account that hasn't claimed a badge yet. It needs no SOL: Astute pays the fee.
 3. **Warm up:** do a dry run of Swap Smart first. The first quotes of the day are slower, and repeat calls within a minute are cached.
-4. Close other tabs, hide bookmarks, zoom the browser to 110% so text reads well on video.
+4. **Graduation needs all three missions finished.** Finish the remaining Spot the Fake cases and the fourth Send Safely transfer with the recording paused, or cut them in editing.
+5. Close other tabs, hide bookmarks, zoom the browser to 110% so text reads well on video.
 
 ## Script
 
