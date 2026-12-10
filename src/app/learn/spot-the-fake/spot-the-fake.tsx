@@ -432,7 +432,8 @@ function Outcome({
           )}
           <AddressLesson c={c} chosen={chosen} />
         </div>
-        <Next last={last} onNext={onNext} />
+        {/* Wait for the consequence: it's the lesson, and it's what gets recorded. */}
+        <Next last={last} onNext={onNext} waiting={!(loss || failed || (exit && exit.mode === "buy" && !exit.buy.ok))} />
         {exit?.source && <p className="mt-4 text-[13px] text-ink-600">Quote from Jupiter · {formatDate(exit.asOf)}. Nothing was swapped.</p>}
       </Panel>
     </section>
@@ -482,11 +483,11 @@ function AddressLesson({ c, chosen }: { c: SpotCase; chosen: SpotToken }) {
   );
 }
 
-function Next({ last, onNext }: { last: boolean; onNext: () => void }) {
+function Next({ last, onNext, waiting }: { last: boolean; onNext: () => void; waiting?: boolean }) {
   return (
     <div className="mt-8">
-      <Button size="lg" onClick={onNext}>
-        {last ? "See what you learned" : "Next case"} <span aria-hidden>→</span>
+      <Button size="lg" onClick={onNext} disabled={waiting}>
+        {waiting ? "Getting the real quote…" : <>{last ? "See what you learned" : "Next case"} <span aria-hidden>→</span></>}
       </Button>
     </div>
   );
