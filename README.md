@@ -65,7 +65,7 @@ Coingecko is the source of truth for what a token *is* and what the market looks
 
 - **One test for "genuine".** A token is the real one only if its mint matches the Solana address Coingecko lists for that coin. Liquidity, age, holders and authorities are shown as evidence, never as a safety verdict.
 - **Nothing invented.** If a live call fails, Astute shows a saved example clearly labelled with its date (`src/data/snapshots/`), or says the data isn't available.
-- **Attribution on every screen** that shows Coingecko data: "Data powered by Coingecko API", linking to Coingecko's API page.
+- **Attribution on every screen** that shows Coingecko data: "Data by Coingecko API", linking to Coingecko's API page.
 - **Calm with the quota.** Responses are cached in memory for between 60 seconds and 24 hours depending on how fast the data changes, and identical requests made at the same moment share one call.
 
 ### See it yourself: `/under-the-hood`

@@ -239,6 +239,7 @@ function EvidenceRow({ row, c, open, onOpen }: { row: (typeof ROWS)[number]; c: 
                   {t.address.slice(0, 4)}…{t.address.slice(-4)}
                 </p>
                 <p className="mt-1 text-[13px] font-medium">{t.genuine ? "Matches" : "Different"}</p>
+                {!t.genuine && t.coingeckoCoinId && <p className="mt-0.5 text-[12px] text-ink-600">Has its own, separate listing</p>}
               </div>
             ))}
           </div>
@@ -423,6 +424,12 @@ function Outcome({
             evidence above can look convincing too. The address cannot be copied: {genuine.label} is {c.coinName} because its
             address matches the one Coingecko lists.
           </p>
+          {chosen.coingeckoCoinId && !chosen.genuine && (
+            <p className="mt-4 max-w-[60ch] rounded-[var(--radius-control)] bg-white/80 p-4 text-ink-900 ring-1 ring-coral-100">
+              <b className="font-medium">This copy is listed on Coingecko too</b>, as a separate coin (<span className="font-mono text-[14px]">{chosen.coingeckoCoinId}</span>).
+              Being listed on Coingecko doesn&apos;t make it the coin you meant. Only the matching address does.
+            </p>
+          )}
           <AddressLesson c={c} chosen={chosen} />
         </div>
         <Next last={last} onNext={onNext} />

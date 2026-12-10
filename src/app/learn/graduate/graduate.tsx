@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import type { ClaimResponse } from "@/app/api/badge/claim/route";
 import type { BadgeStatus } from "@/app/api/badge/status/route";
 import { useMarket } from "@/components/providers";
-import { Address, Button, Eyebrow, Panel, Spinner, cx } from "@/components/ui";
+import { Address, Attribution, Button, Eyebrow, Panel, Spinner, cx } from "@/components/ui";
 import { badgeMessage } from "@/lib/badge-message";
 import { formatDate } from "@/lib/format";
 import { useProgress, type MissionId } from "@/lib/progress";
@@ -69,6 +69,7 @@ function GraduateInner() {
           />
           <Stat label="Missions complete" value="3 of 3" />
         </div>
+        <Attribution className="mt-3" />
 
         <ul className="mt-8 grid gap-4">
           {MISSIONS.map((m) => {

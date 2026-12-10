@@ -99,12 +99,12 @@ export function Attribution({
   className,
   asOf,
   snapshot,
-  onchain,
   dark,
 }: {
   className?: string;
   asOf?: string;
   snapshot?: boolean;
+  /** Kept for call sites; the label is the same for market and on-chain data. */
   onchain?: boolean;
   dark?: boolean;
 }) {
@@ -112,7 +112,7 @@ export function Attribution({
     <p className={cx("flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]", dark ? "text-sage-200" : "text-ink-600", className)}>
       <CoingeckoMark dark={dark} />
       <span>
-        {onchain ? "Market and on-chain data powered by " : "Data powered by "}
+        Data by{" "}
         <a
           href="https://www.coingecko.com/en/api?utm_source=astute&utm_medium=referral"
           target="_blank"
