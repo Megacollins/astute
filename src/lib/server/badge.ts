@@ -1,11 +1,11 @@
 import "server-only";
-import { create, fetchCollection, mplCore } from "@metaplex-foundation/mpl-core";
+import { create, fetchAssetsByOwner, fetchCollection, mplCore } from "@metaplex-foundation/mpl-core";
 import { generateSigner, keypairIdentity, publicKey } from "@metaplex-foundation/umi";
 import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import bs58 from "bs58";
 import { parseBadgeMessage } from "@/lib/badge-message";
-import { countMinted, getRecord, lock, saveRecord, storeKind, unlock, type BadgeRecord } from "./badge-store";
+import { getRecord, lock, saveRecord, unlock, type BadgeRecord } from "./badge-store";
 
 export const CLUSTER = process.env.BADGE_CLUSTER === "devnet" ? "devnet" : "mainnet";
 const RPC =
@@ -37,11 +37,10 @@ export function badgeConfig() {
   const siteOk = /^https:\/\//.test(SITE) && !/localhost|127\.0\.0\.1/.test(SITE);
   return {
     cluster: CLUSTER,
-    configured: Boolean(SECRET && COLLECTION && (siteOk || CLUSTER === "devnet") && storeKind !== "unavailable"),
+    configured: Boolean(SECRET && COLLECTION && (siteOk || CLUSTER === "devnet")),
     collection: COLLECTION ?? null,
     authority: SECRET ? bs58.encode(bs58.decode(SECRET).slice(32)) : null,
     site: SITE || null,
-    store: storeKind,
     maxMints: MAX_MINTS,
   };
 }
@@ -60,22 +59,38 @@ export function verifySignedClaim(wallet: string, message: string, signatureB58:
   if (!ok) throw new ClaimError("bad_signature", "The signature didn't verify for this wallet.");
 }
 
+/** The chain is the source of truth: does this wallet already own a badge from our collection? */
+export async function findBadgeOnChain(wallet: string): Promise<string | null> {
+  if (!COLLECTION) return null;
+  const assets = await fetchAssetsByOwner(umi(), wallet, { skipDerivePlugins: true });
+  const mine = assets.find((a) => a.updateAuthority.type === "Collection" && a.updateAuthority.address?.toString() === COLLECTION);
+  return mine ? mine.publicKey.toString() : null;
+}
+
+/** Badges minted so far, read from the collection account. */
+export async function mintedOnChain(): Promise<number> {
+  if (!COLLECTION) return 0;
+  return (await fetchCollection(umi(), publicKey(COLLECTION))).numMinted;
+}
+
 export async function claimBadge(wallet: string, metadataUri: string): Promise<BadgeRecord & { already?: boolean }> {
   const cfg = badgeConfig();
   if (!cfg.configured) throw new ClaimError("not_configured", "Badge claiming isn't switched on yet.", 503);
 
   const existing = await getRecord(wallet);
   if (existing) return { ...existing, already: true };
-  if ((await countMinted()) >= MAX_MINTS) throw new ClaimError("cap_reached", "All graduation badges for this round have been claimed.", 409);
   if (!(await lock(wallet))) throw new ClaimError("in_progress", "A claim for this wallet is already in progress.", 409);
 
   try {
+    const onChain = await findBadgeOnChain(wallet);
+    if (onChain) return { wallet, asset: onChain, signature: "", cluster: CLUSTER, at: new Date().toISOString(), already: true };
     const u = umi();
     const balance = await u.rpc.getBalance(u.identity.publicKey);
     if (Number(balance.basisPoints) < MIN_BALANCE_LAMPORTS)
       throw new ClaimError("out_of_funds", "The badge fund has run out for now.", 409);
 
     const collection = await fetchCollection(u, publicKey(COLLECTION!));
+    if (collection.numMinted >= MAX_MINTS) throw new ClaimError("cap_reached", "All graduation badges for this round have been claimed.", 409);
     const asset = generateSigner(u);
     const res = await create(u, {
       asset,

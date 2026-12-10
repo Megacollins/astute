@@ -6,7 +6,8 @@ import path from "node:path";
  * One record per wallet. Uses Upstash Redis over REST in production (Vercel's
  * Upstash integration sets KV_REST_API_URL / KV_REST_API_TOKEN). Locally, with
  * no Redis configured, falls back to a git-ignored JSON file. On Vercel without
- * Redis, the store reports itself unavailable and minting is refused.
+ * Redis, there is no store: the one-per-wallet check and the cap are read from
+ * the chain instead.
  */
 export type BadgeRecord = { wallet: string; asset: string; signature: string; cluster: string; at: string };
 
@@ -35,7 +36,9 @@ const writeFile_ = (db: FileDb) => {
   writeFileSync(FILE, JSON.stringify(db, null, 2));
 };
 
-export const storeKind = URL_ && TOKEN ? "redis" : process.env.VERCEL ? "unavailable" : "file";
+/** "none" on Vercel without Redis: the chain itself is then the record (see badge.ts). */
+export const storeKind = URL_ && TOKEN ? "redis" : process.env.VERCEL ? "none" : "file";
+const memLocks = new Map<string, number>();
 
 export async function getRecord(wallet: string): Promise<BadgeRecord | null> {
   if (storeKind === "redis") {
@@ -43,7 +46,7 @@ export async function getRecord(wallet: string): Promise<BadgeRecord | null> {
     return v ? (JSON.parse(v) as BadgeRecord) : null;
   }
   if (storeKind === "file") return readFile().records[wallet] ?? null;
-  throw new Error("Badge store unavailable");
+  return null;
 }
 
 /** Takes a short lock so two simultaneous claims for one wallet can't both mint. */
@@ -56,7 +59,10 @@ export async function lock(wallet: string): Promise<boolean> {
     writeFile_(db);
     return true;
   }
-  return false;
+  const until = memLocks.get(wallet);
+  if (until && until > Date.now()) return false;
+  memLocks.set(wallet, Date.now() + 120_000);
+  return true;
 }
 
 export async function unlock(wallet: string) {
@@ -65,22 +71,15 @@ export async function unlock(wallet: string) {
     const db = readFile();
     delete db.locks[wallet];
     writeFile_(db);
-  }
+  } else memLocks.delete(wallet);
 }
 
 export async function saveRecord(r: BadgeRecord) {
   if (storeKind === "redis") {
     await redis("SET", P + r.wallet, JSON.stringify(r));
-    await redis("INCR", P + "count");
   } else if (storeKind === "file") {
     const db = readFile();
     db.records[r.wallet] = r;
     writeFile_(db);
   }
-}
-
-export async function countMinted(): Promise<number> {
-  if (storeKind === "redis") return Number((await redis<string | null>("GET", P + "count")) ?? 0);
-  if (storeKind === "file") return Object.keys(readFile().records).length;
-  return 0;
 }
