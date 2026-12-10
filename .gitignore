@@ -46,3 +46,6 @@ next-env.d.ts
 .data/
 .claude/
 .sigtest.mjs
+
+.vercel
+.env*
