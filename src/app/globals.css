@@ -43,6 +43,14 @@
   --animate-rise: rise 320ms var(--ease-calm) both;
   --animate-fade: fade 240ms var(--ease-calm) both;
   --animate-drain: drain 900ms var(--ease-calm) both;
+  --animate-fill: fill 300ms var(--ease-calm) both;
+  --animate-grow: grow 500ms var(--ease-calm) both;
+  --animate-draw: draw 360ms var(--ease-calm) 120ms both;
+  --animate-halo: halo 1100ms var(--ease-calm) both;
+  --animate-lit: lit 300ms var(--ease-calm) both;
+  --animate-skeleton: skeleton 1.8s ease-in-out infinite;
+  --animate-trace-same: trace-same 420ms var(--ease-calm) both;
+  --animate-trace-diff: trace-diff 260ms var(--ease-calm) both;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
@@ -55,6 +63,37 @@
   @keyframes drain {
     from { transform: scaleX(1); }
     to { transform: scaleX(var(--drain-to, 0.1)); }
+  }
+  @keyframes fill {
+    from { transform: scaleX(0); }
+    to { transform: none; }
+  }
+  @keyframes grow {
+    from { transform: scaleY(0); }
+    to { transform: none; }
+  }
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes halo {
+    from { box-shadow: 0 0 0 0 var(--color-sage-300); }
+    to { box-shadow: 0 0 0 22px transparent; }
+  }
+  @keyframes lit {
+    from { background-color: var(--color-ivory-300); transform: scale(0.6); }
+    to { background-color: var(--color-forest-700); transform: none; }
+  }
+  @keyframes skeleton {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  /* One character at a time, as the eye compares them. */
+  @keyframes trace-same {
+    40% { background-color: var(--color-sage-200); }
+  }
+  @keyframes trace-diff {
+    from { background-color: transparent; color: inherit; }
   }
 }
 
@@ -89,6 +128,8 @@
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
+  /* Pages ease in; the top bar stays put because it sits outside main. */
+  main { animation: fade 220ms var(--ease-calm); }
 }
 
 /* A faint paper grain, so ivory never looks like flat beige. */
@@ -107,6 +148,9 @@
 
 @layer utilities {
   .tabular { font-variant-numeric: tabular-nums; }
+  [data-reveal] { transition: opacity 300ms var(--ease-calm), transform 300ms var(--ease-calm); }
+  [data-reveal="waiting"] { opacity: 0; transform: translateY(14px); transition: none; }
+  [data-reveal="waiting"] * { animation-play-state: paused !important; }
   .hairline { border-color: var(--color-ivory-200); }
 }
 
@@ -114,6 +158,7 @@
   *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
 }

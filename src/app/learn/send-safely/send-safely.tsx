@@ -3,9 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { SendDeckData } from "@/app/api/send/deck/route";
 import type { InspectResult } from "@/app/api/send/inspect/route";
+import { Count } from "@/components/count";
+import { Expand } from "@/components/motion";
 import { useMarket } from "@/components/providers";
-import { Address, Attribution, Button, Eyebrow, Panel, Spinner, TokenAvatar, cx } from "@/components/ui";
+import { Address, Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, Spinner, Steps, TokenAvatar, cx } from "@/components/ui";
 import { formatDate } from "@/lib/format";
+import { scrollStyle } from "@/lib/motion";
 import { completeMission, recordMistake } from "@/lib/progress";
 import { buildTransfers, FEE_SOL, type FieldId, type Transfer } from "@/lib/send/scenarios";
 
@@ -67,9 +70,25 @@ export function SendSafely() {
     return (
       <div className="pt-16" aria-live="polite">
         <Eyebrow>Send Safely</Eyebrow>
-        <h1 className="mt-4 flex items-center gap-3 text-[40px] leading-tight">
-          Preparing your transfers <Spinner className="text-forest-700" />
-        </h1>
+        <h1 className="mt-4 text-[40px] leading-tight">Preparing your transfers…</h1>
+        <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start" aria-hidden>
+          <div className="border-l-2 border-sage-300 pl-5">
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="mt-2 h-6 w-4/5" />
+            <Skeleton className="mt-2 h-6 w-2/5" />
+          </div>
+          <Panel className="divide-y divide-ivory-200 bg-white/85">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center justify-between gap-4 px-5 py-5 sm:px-6">
+                <div className="w-full">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="mt-2 h-5 w-3/5" />
+                </div>
+                <Skeleton className="h-11 w-28 shrink-0 rounded-full" />
+              </div>
+            ))}
+          </Panel>
+        </div>
       </div>
     );
 
@@ -93,7 +112,7 @@ export function SendSafely() {
             habits: all.filter((x) => x.flaggedRight).length,
           });
         setIndex((i) => i + 1);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: scrollStyle() });
       }}
     />
   );
@@ -144,7 +163,7 @@ function TransferView({
 
   const decide = (d: Decision) => {
     setDecision(d);
-    setTimeout(() => outcomeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    setTimeout(() => outcomeRef.current?.scrollIntoView({ behavior: scrollStyle(), block: "start" }), 120);
   };
 
   return (
@@ -153,11 +172,7 @@ function TransferView({
         <Eyebrow>
           Send Safely · Transfer {index + 1} of {total}
         </Eyebrow>
-        <div className="flex gap-1.5" aria-hidden>
-          {Array.from({ length: total }).map((_, i) => (
-            <span key={i} className={cx("h-1 w-8 rounded-full", i < index ? "bg-forest-700" : i === index ? "bg-sage-300" : "bg-ivory-300")} />
-          ))}
-        </div>
+        <Steps index={index} total={total} />
       </div>
       <h1 className="mt-4 animate-rise text-[34px] leading-tight sm:text-[44px]">{t.title}</h1>
 
@@ -188,7 +203,7 @@ function TransferView({
               <p className="text-[14px] text-ink-600">Tap anything that looks wrong, then decide.</p>
             </div>
 
-            <Row flagged={flags.has("to")} onFlag={() => toggle("to")} locked={!!decision} label="To">
+            <Row order={1} flagged={flags.has("to")} onFlag={() => toggle("to")} locked={!!decision} label="To">
               <p className="font-medium text-ink-900">{t.to.label ?? "Unnamed address"}</p>
               <Address value={t.to.address} className="mt-1" />
               <p className="mt-1 text-[13px] text-ink-600">{t.to.origin}</p>
@@ -202,16 +217,16 @@ function TransferView({
               {inspect !== null && <InspectPanel t={t} result={inspect} />}
             </div>
 
-            <Row flagged={flags.has("token")} onFlag={() => toggle("token")} locked={!!decision} label="Token">
+            <Row order={2} flagged={flags.has("token")} onFlag={() => toggle("token")} locked={!!decision} label="Token">
               <p className="font-medium text-ink-900">{t.token === "SOL" ? "Solana (SOL)" : "USD Coin (USDC)"}</p>
             </Row>
-            <Row flagged={flags.has("amount")} onFlag={() => toggle("amount")} locked={!!decision} label="Amount">
+            <Row order={3} flagged={flags.has("amount")} onFlag={() => toggle("amount")} locked={!!decision} label="Amount">
               <p className="tabular font-serif text-[30px] leading-tight text-ink-900">
                 {t.amount} {t.token}
               </p>
               <p className="tabular text-[14px] text-ink-600">≈ {valueUsd === null ? "…" : money(valueUsd)}</p>
             </Row>
-            <div className="flex items-baseline justify-between gap-4 px-5 py-4 sm:px-6">
+            <div className="flex animate-rise items-baseline justify-between gap-4 px-5 py-4 [animation-delay:400ms] sm:px-6">
               <span className="text-[14px] text-ink-600">Network fee</span>
               <span className="tabular text-[14px] text-ink-700">
                 {FEE_SOL} SOL{solUsd !== null && <> · {FEE_SOL * solUsd < 0.01 ? `less than ${money(0.01)}` : money(FEE_SOL * solUsd)}</>}
@@ -252,12 +267,15 @@ function TransferView({
 }
 
 function Row({
+  order,
   label,
   flagged,
   onFlag,
   locked,
   children,
 }: {
+  /** Position in the sheet: details appear in the order you should read them. */
+  order: number;
   label: string;
   flagged: boolean;
   onFlag: () => void;
@@ -267,9 +285,12 @@ function Row({
   return (
     <div
       className={cx(
-        "flex items-start justify-between gap-4 border-b border-ivory-200 px-5 py-4 transition-colors duration-200 sm:px-6",
-        flagged && "bg-coral-50",
+        "relative flex animate-rise items-start justify-between gap-4 border-b border-ivory-200 px-5 py-4 transition-colors duration-200 sm:px-6",
+        // a coral edge that draws down the side of the part you flagged
+        "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:origin-top before:bg-coral-700 before:transition-[scale] before:duration-300",
+        flagged ? "bg-coral-50 before:scale-y-100" : "before:scale-y-0",
       )}
+      style={{ animationDelay: `${100 + order * 75}ms` }}
     >
       <div className="min-w-0">
         <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-600">{label}</p>
@@ -281,7 +302,7 @@ function Row({
         disabled={locked}
         aria-pressed={flagged}
         className={cx(
-          "min-h-11 shrink-0 rounded-full px-4 text-[14px] font-medium transition-colors disabled:cursor-default",
+          "min-h-11 shrink-0 rounded-full px-4 text-[14px] font-medium transition-[background-color,color,box-shadow,scale] duration-200 active:scale-[0.97] disabled:cursor-default",
           flagged ? "bg-coral-700 text-white" : "text-ink-600 ring-1 ring-inset ring-ivory-300 hover:text-coral-700 hover:ring-coral-100",
         )}
       >
@@ -310,7 +331,7 @@ function InspectPanel({ t, result }: { t: Transfer; result: InspectResult | "loa
   const diff = contact ? diffIndexes(t.to.address, contact.address) : null;
 
   return (
-    <div className="mt-1 grid animate-rise gap-3">
+    <Expand className="grid gap-3 pt-1">
       {contact && diff && (
         <div className={cx("rounded-[var(--radius-control)] p-4", diff.size ? "bg-coral-50" : "bg-sage-100")}>
           <p className="text-[14px] font-medium text-ink-900">
@@ -321,9 +342,9 @@ function InspectPanel({ t, result }: { t: Transfer; result: InspectResult | "loa
           {diff.size > 0 && (
             <div className="mt-2 grid gap-1 text-[13px] text-ink-600">
               <span>This transfer</span>
-              <Address value={t.to.address} highlight={diff} />
+              <Address value={t.to.address} highlight={diff} trace />
               <span className="mt-1">{contact.name} in your contacts</span>
-              <Address value={contact.address} highlight={diff} />
+              <Address value={contact.address} highlight={diff} trace />
             </div>
           )}
         </div>
@@ -349,7 +370,7 @@ function InspectPanel({ t, result }: { t: Transfer; result: InspectResult | "loa
         )}
         <p className="mt-2 text-[12px] text-ink-600">Live Solana account lookup · {formatDate(result.asOf)}</p>
       </div>
-    </div>
+    </Expand>
   );
 }
 
@@ -401,7 +422,10 @@ function Outcome({
     return (
       <section className="mt-12 animate-rise">
         <Panel tone="sage" className="p-6 sm:p-9">
-          <Eyebrow className="text-forest-700">{decision === "send" ? "Sent safely" : "This one was fine"}</Eyebrow>
+          <Eyebrow className="text-forest-700">
+            <CheckDraw />
+            {decision === "send" ? "Sent safely" : "This one was fine"}
+          </Eyebrow>
           <h2 className="mt-3 text-[32px] leading-tight sm:text-[40px]">
             {decision === "send" ? `${t.amount} ${t.token} went to Mia.` : "Nothing was wrong with this transfer."}
           </h2>
@@ -428,13 +452,13 @@ function Outcome({
           <>
             <Eyebrow className="text-coral-700">What would have happened</Eyebrow>
             <h2 className="mt-3 text-[30px] leading-tight sm:text-[38px]">
-              {lossUsd === null ? lesson.sentTitle(t, "…") : lesson.sentTitle(t, money(lossUsd))}
+              {lossUsd === null ? lesson.sentTitle(t, "…") : lesson.sentTitle(t, <Count value={lossUsd} from={0} format={money} duration={900} className="tabular text-coral-700" />)}
             </h2>
             <p className="mt-4 max-w-[60ch] text-[18px] text-ink-700">{lesson.sentBody(t, deck)}</p>
           </>
         ) : (
           <>
-            <Eyebrow className="text-forest-700">You caught it</Eyebrow>
+            <Eyebrow className="text-forest-700"><CheckDraw />You caught it</Eyebrow>
             <h2 className="mt-3 text-[30px] leading-tight sm:text-[38px]">{lesson.caughtTitle}</h2>
             <p className="mt-4 max-w-[60ch] text-[18px] text-ink-700">
               {flaggedRight
@@ -459,7 +483,7 @@ function Outcome({
 const LESSONS: Record<
   string,
   {
-    sentTitle: (t: Transfer, loss: string) => string;
+    sentTitle: (t: Transfer, loss: React.ReactNode) => React.ReactNode;
     sentBody: (t: Transfer, deck: SendDeckData) => string;
     caughtTitle: string;
     ruleTitle: string;
@@ -467,7 +491,7 @@ const LESSONS: Record<
   }
 > = {
   amount: {
-    sentTitle: (_t, loss) => `You'd have sent ${loss} more than you owed.`,
+    sentTitle: (_t, loss) => <>You&apos;d have sent {loss} more than you owed.</>,
     sentBody: () =>
       "Ada asked for 15 USDC. The amount said 150. On Solana there's no bank to call and no reverse button: getting it back depends entirely on Ada choosing to return it.",
     caughtTitle: "150 is not 15.",
@@ -476,7 +500,7 @@ const LESSONS: Record<
       "An extra zero is the most common sending mistake there is. Before you confirm, compare the amount with what was asked for, and look at its value in your own currency: it's much easier to notice the difference between a dinner and a phone than between 15 and 150.",
   },
   poisoned: {
-    sentTitle: (_t, loss) => `${loss} would have gone to a stranger.`,
+    sentTitle: (_t, loss) => <>{loss} would have gone to a stranger.</>,
     sentBody: () =>
       "The address you copied from your recent activity wasn't Tunde's. Scammers send tiny transfers from addresses that start and end like your friends' addresses, so a fake appears in your history, waiting to be copied. The money can't be recalled.",
     caughtTitle: "Same start, same end, different person.",
@@ -485,7 +509,11 @@ const LESSONS: Record<
       "This is called address poisoning. Look-alikes can match the first six characters and the last four, so glancing at the two ends is not enough. When sending, use your saved contacts or ask the person for their address again, and compare it in full.",
   },
   mint: {
-    sentTitle: (t, loss) => `${t.amount} ${t.token} (${loss}) would have been sent to a token, not a seller.`,
+    sentTitle: (t, loss) => (
+      <>
+        {t.amount} {t.token} ({loss}) would have been sent to a token, not a seller.
+      </>
+    ),
     sentBody: (_t, deck) =>
       `That address is ${deck.mint.name}'s token address, which Coingecko lists. It isn't a shop or a person. Sending SOL to it doesn't buy anything, nothing comes back, and in most cases nobody can move that SOL out again.`,
     caughtTitle: "That address is a token, not a seller.",

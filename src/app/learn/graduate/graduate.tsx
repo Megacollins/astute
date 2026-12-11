@@ -6,8 +6,10 @@ import bs58 from "bs58";
 import { useEffect, useState } from "react";
 import type { ClaimResponse } from "@/app/api/badge/claim/route";
 import type { BadgeStatus } from "@/app/api/badge/status/route";
+import { Count } from "@/components/count";
+import { Unfold } from "@/components/motion";
 import { useMarket } from "@/components/providers";
-import { Address, Attribution, Button, Eyebrow, Panel, Spinner, cx } from "@/components/ui";
+import { Address, Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, cx } from "@/components/ui";
 import { badgeMessage } from "@/lib/badge-message";
 import { formatDate } from "@/lib/format";
 import { useProgress, type MissionId } from "@/lib/progress";
@@ -63,7 +65,7 @@ function GraduateInner() {
           <Stat label="Right first time" value={`${correct} of ${total}`} />
           <Stat
             label="Practice money lost to mistakes"
-            value={money(progress.avoidedLossUsd)}
+            value={<Count value={progress.avoidedLossUsd} from={0} format={money} duration={700} />}
             note={progress.mistakes.length ? `${progress.mistakes.length} mistake${progress.mistakes.length === 1 ? "" : "s"}, all pretend` : "No mistakes"}
             warn={progress.avoidedLossUsd > 0}
           />
@@ -72,11 +74,14 @@ function GraduateInner() {
         <Attribution className="mt-3" />
 
         <ul className="mt-8 grid gap-4">
-          {MISSIONS.map((m) => {
+          {MISSIONS.map((m, i) => {
             const p = progress.missions[m.id];
             return (
               <li key={m.id} className="grid gap-1 border-b border-ivory-200 pb-4 sm:grid-cols-[14rem_1fr_auto] sm:items-baseline sm:gap-6">
-                <p className="font-medium text-ink-900">{m.title}</p>
+                <p className="flex items-center gap-3 font-medium text-ink-900">
+                  <span aria-hidden className="size-2 shrink-0 animate-lit rounded-full bg-forest-700" style={{ animationDelay: `${350 + i * 250}ms` }} />
+                  {m.title}
+                </p>
                 <p className="text-ink-700">{m.habit}</p>
                 <p className="tabular text-[14px] text-ink-600">
                   {p.correct} of {p.total} right{p.completedAt && <> · {formatDate(p.completedAt)}</>}
@@ -106,7 +111,7 @@ function GraduateInner() {
   );
 }
 
-function Stat({ label, value, note, warn }: { label: string; value: string; note?: string; warn?: boolean }) {
+function Stat({ label, value, note, warn }: { label: string; value: React.ReactNode; note?: string; warn?: boolean }) {
   return (
     <div className="bg-ivory-50 p-5">
       <p className="text-[14px] text-ink-600">{label}</p>
@@ -172,8 +177,16 @@ function BadgeClaim() {
   return (
     <section className="mt-16 animate-rise [animation-delay:160ms]" aria-label="Graduation badge">
       <Panel tone="sage" className="grid gap-8 p-6 sm:grid-cols-[220px_1fr] sm:p-8">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/api/badge/image" alt="Astute Graduate badge" width={220} height={220} className="h-auto w-full max-w-[220px] rounded-full" />
+        <Unfold className="max-w-[220px] self-start">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/api/badge/image"
+            alt="Astute Graduate badge"
+            width={220}
+            height={220}
+            className={cx("h-auto w-full rounded-full", phase.k === "done" && "animate-halo")}
+          />
+        </Unfold>
         <div>
           <h2 className="text-[30px] leading-tight">Your graduation badge</h2>
           <p className="mt-2 max-w-[58ch] text-ink-700">
@@ -181,9 +194,10 @@ function BadgeClaim() {
           </p>
 
           {!status ? (
-            <p className="mt-6 flex items-center gap-3 text-ink-700">
-              <Spinner className="text-forest-700" /> Checking the badge fund…
-            </p>
+            <div className="mt-6" aria-live="polite">
+              <p className="text-ink-700">Checking the badge fund…</p>
+              <Skeleton className="mt-3 h-12 w-44" />
+            </div>
           ) : phase.k === "done" || status.claimed ? (
             <Claimed asset={phase.k === "done" ? phase.r.asset : status.claimed!.asset} cluster={status.cluster} already={phase.k === "done" ? phase.r.already : true} />
           ) : !status.enabled ? (
@@ -247,8 +261,11 @@ function BadgeClaim() {
 function Claimed({ asset, cluster, already }: { asset: string; cluster: string; already: boolean }) {
   const href = `https://solscan.io/token/${asset}${cluster === "devnet" ? "?cluster=devnet" : ""}`;
   return (
-    <div className="mt-6">
-      <p className="font-medium text-forest-700">{already ? "This wallet already holds its badge." : "Your badge is in your wallet."}</p>
+    <div className="mt-6 animate-rise">
+      <p className="font-medium text-forest-700">
+        <CheckDraw />
+        {already ? "This wallet already holds its badge." : "Your badge is in your wallet."}
+      </p>
       <p className="mt-2 text-[14px] text-ink-600">Badge address</p>
       <Address value={asset} compact className="mt-1" />
       <a href={href} target="_blank" rel="noreferrer" className="mt-3 inline-block font-medium text-forest-700 underline decoration-sage-300 underline-offset-2">

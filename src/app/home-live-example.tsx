@@ -53,7 +53,7 @@ export function HomeLiveExample() {
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
         {found
           ? found.pair.map((t) => (
-              <div key={t.address} className="min-w-0 rounded-[var(--radius-panel)] bg-white/60 p-4 ring-1 ring-ivory-200 sm:p-6">
+              <div key={t.address} className="min-w-0 animate-fade rounded-[var(--radius-panel)] bg-white/60 p-4 ring-1 ring-ivory-200 sm:p-6">
                 <div className="flex items-center gap-3">
                   <TokenAvatar src={t.imageUrl} symbol={t.symbol} size={40} />
                   <div className="min-w-0">
@@ -76,7 +76,7 @@ export function HomeLiveExample() {
                 </p>
               </div>
             ))
-          : [0, 1].map((i) => <div key={i} className="h-[232px] animate-pulse rounded-[var(--radius-panel)] bg-ivory-100 sm:h-[196px]" />)}
+          : [0, 1].map((i) => <div key={i} className="h-[232px] animate-skeleton rounded-[var(--radius-panel)] bg-ivory-100 sm:h-[196px]" />)}
       </div>
 
       <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

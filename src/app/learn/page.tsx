@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { Count } from "@/components/count";
 import { TopBar } from "@/components/top-bar";
 import { useMarket } from "@/components/providers";
-import { Attribution, Button, Eyebrow, Panel, cx } from "@/components/ui";
+import { Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, cx } from "@/components/ui";
 import { CURRENCIES, type CurrencyCode } from "@/lib/format";
 import { useProgress, type MissionId } from "@/lib/progress";
 import { PRACTICE_WALLET, practiceWalletUsd } from "@/lib/wallet";
@@ -29,7 +30,7 @@ export default function Learn() {
         <section className="pt-10 sm:pt-14">
           <Eyebrow>Practice wallet</Eyebrow>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-            <p className="tabular font-serif text-[52px] leading-none text-ink-900 sm:text-[68px]">{total === null ? "…" : money(total)}</p>
+            <div className="tabular font-serif text-[52px] leading-none text-ink-900 sm:text-[68px]">{total === null ? <Skeleton className="h-[1em] w-[4.5em]" /> : <Count value={total} format={money} from={0} remember="hub" duration={800} />}</div>
             <label className="flex min-h-12 items-center gap-2 rounded-[var(--radius-control)] bg-white/70 px-3 text-[14px] text-ink-600 ring-1 ring-inset ring-ivory-200">
               Show in
               <select
@@ -66,11 +67,11 @@ export default function Learn() {
             <p className="text-[14px] text-ink-600">{MISSIONS.filter((m) => progress.missions[m.id].done).length} of 3 complete</p>
           </div>
           <ol className="mt-6 grid gap-4">
-            {MISSIONS.map((m) => {
+            {MISSIONS.map((m, i) => {
               const p = progress.missions[m.id];
               const isNext = next?.id === m.id;
               return (
-                <li key={m.id}>
+                <li key={m.id} className="animate-rise" style={{ animationDelay: `${i * 60}ms` }}>
                   <Panel tone={isNext ? "sage" : "plain"} className="grid gap-4 p-6 sm:grid-cols-[4rem_1fr_auto] sm:items-center sm:p-7">
                     <span className="font-serif text-[30px] leading-none text-sage-600">{m.n}</span>
                     <div>
@@ -81,6 +82,7 @@ export default function Learn() {
                       <p className="mt-1 text-ink-700">{m.line}</p>
                       {p.done && (
                         <p className="mt-2 text-[14px] font-medium text-forest-700">
+                          <CheckDraw />
                           Complete · {p.correct} of {p.total} right first time
                         </p>
                       )}
@@ -98,7 +100,7 @@ export default function Learn() {
             })}
           </ol>
           {!next && (
-            <Panel tone="sage" className="mt-6 flex flex-wrap items-center justify-between gap-4 p-6 sm:p-7">
+            <Panel tone="sage" className="mt-6 flex animate-rise flex-wrap items-center justify-between gap-4 p-6 sm:p-7">
               <div>
                 <h3 className="text-[26px] leading-tight">You&apos;ve finished all three.</h3>
                 <p className="mt-1 text-ink-700">See your safety profile and claim your graduation badge.</p>
@@ -124,7 +126,7 @@ function Holding({ label, amount, value, warn }: { label: string; amount: string
   return (
     <div className="bg-ivory-50 p-5">
       <p className="text-[14px] text-ink-600">{label}</p>
-      <p className={cx("tabular mt-1 font-serif text-[28px] leading-tight", warn ? "text-coral-700" : "text-ink-900")}>{value ?? "…"}</p>
+      <p className={cx("tabular mt-1 font-serif text-[28px] leading-tight", warn ? "text-coral-700" : "text-ink-900")}>{value ?? <Skeleton className="my-1 h-7 w-28" />}</p>
       <p className="tabular text-[14px] text-ink-600">{amount}</p>
     </div>
   );

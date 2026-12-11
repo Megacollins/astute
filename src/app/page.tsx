@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/top-bar";
 import { Address, Attribution, Button, Eyebrow, Panel } from "@/components/ui";
 import { lookAlikeAddress, rng } from "@/lib/base58";
+import { Reveal } from "@/components/reveal";
 import { HomeLiveExample } from "./home-live-example";
 import { HomeWallet } from "./home-wallet";
 
@@ -76,98 +77,110 @@ export default function Home() {
       </section>
 
       {/* Specimen: the one thing a scammer cannot copy */}
-      <section className="border-y border-ivory-200 bg-ivory-100/70">
-        <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:grid-cols-[1fr_1.2fr] sm:items-center sm:py-16">
-          <div>
-            <h2 className="text-[30px] leading-tight sm:text-[36px]">A name, a logo and a ticker can be copied for free.</h2>
-            <p className="mt-4 max-w-[40ch] text-ink-700">
-              The token&apos;s address cannot. But even the start and end can be faked. Astute teaches you to compare the whole
-              address against a source you trust.
-            </p>
-          </div>
-          <div className="rounded-[var(--radius-panel)] bg-ivory-50 p-6 ring-1 ring-ivory-200 sm:p-8">
-            <p className="text-[13px] uppercase tracking-[0.14em] text-ink-600">Coingecko lists dogwifhat as</p>
-            <Address value={WIF} className="mt-2 text-[16px] leading-7 sm:text-[17px]" />
-            <div className="mt-5 border-t border-ivory-200 pt-5">
-              <p className="text-[13px] uppercase tracking-[0.14em] text-ink-600">A practice look-alike</p>
-              <Address value={LOOK_ALIKE} highlight={DIFFERENT} className="mt-2 text-[16px] leading-7 sm:text-[17px]" />
-              <p className="mt-3 text-[14px] text-ink-600">
-                Same first four, same last four. <b className="font-medium text-coral-700">{DIFFERENT.size} characters in between are different.</b>
+      <Reveal>
+        <section className="border-y border-ivory-200 bg-ivory-100/70">
+          <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:grid-cols-[1fr_1.2fr] sm:items-center sm:py-16">
+            <div>
+              <h2 className="text-[30px] leading-tight sm:text-[36px]">A name, a logo and a ticker can be copied for free.</h2>
+              <p className="mt-4 max-w-[40ch] text-ink-700">
+                The token&apos;s address cannot. But even the start and end can be faked. Astute teaches you to compare the whole
+                address against a source you trust.
               </p>
             </div>
-            <Attribution className="mt-5" />
+            <div className="rounded-[var(--radius-panel)] bg-ivory-50 p-6 ring-1 ring-ivory-200 sm:p-8">
+              <p className="text-[13px] uppercase tracking-[0.14em] text-ink-600">Coingecko lists dogwifhat as</p>
+              <Address value={WIF} className="mt-2 text-[16px] leading-7 sm:text-[17px]" />
+              <div className="mt-5 border-t border-ivory-200 pt-5">
+                <p className="text-[13px] uppercase tracking-[0.14em] text-ink-600">A practice look-alike</p>
+                <Address value={LOOK_ALIKE} highlight={DIFFERENT} trace className="mt-2 text-[16px] leading-7 sm:text-[17px]" />
+                <p className="mt-3 text-[14px] text-ink-600">
+                  Same first four, same last four. <b className="font-medium text-coral-700">{DIFFERENT.size} characters in between are different.</b>
+                </p>
+              </div>
+              <Attribution className="mt-5" />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Reveal>
 
-      <HomeLiveExample />
+      <Reveal>
+        <HomeLiveExample />
+      </Reveal>
 
-      <section className="mx-auto max-w-5xl px-5 py-16">
-        <Eyebrow>Three short missions</Eyebrow>
-        <ol className="mt-6 divide-y divide-ivory-200 border-y border-ivory-200">
-          {LESSONS.map((l) => (
-            <li key={l.n} className="grid grid-cols-[3rem_1fr] gap-x-4 py-7 sm:grid-cols-[4rem_14rem_1fr_auto] sm:items-baseline">
-              <span className="font-serif text-[26px] text-sage-600">{l.n}</span>
-              <h3 className="text-[26px] leading-tight">{l.title}</h3>
-              <p className="col-start-2 mt-1 max-w-[46ch] text-ink-700 sm:col-start-3 sm:mt-0">{l.line}</p>
-              <span className="col-start-2 mt-2 text-[13px] uppercase tracking-[0.14em] text-forest-700 sm:col-start-4 sm:mt-0">{l.verb}</span>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-8 max-w-[56ch] text-ink-700">
-          Finish all three and you graduate. Connect a Solana wallet at the end to claim a graduation badge, the only
-          moment Astute asks for a wallet at all.
-        </p>
-      </section>
+      <Reveal>
+        <section className="mx-auto max-w-5xl px-5 py-16">
+          <Eyebrow>Three short missions</Eyebrow>
+          <ol className="mt-6 divide-y divide-ivory-200 border-y border-ivory-200">
+            {LESSONS.map((l) => (
+              <li key={l.n} className="grid grid-cols-[3rem_1fr] gap-x-4 py-7 sm:grid-cols-[4rem_14rem_1fr_auto] sm:items-baseline">
+                <span className="font-serif text-[26px] text-sage-600">{l.n}</span>
+                <h3 className="text-[26px] leading-tight">{l.title}</h3>
+                <p className="col-start-2 mt-1 max-w-[46ch] text-ink-700 sm:col-start-3 sm:mt-0">{l.line}</p>
+                <span className="col-start-2 mt-2 text-[13px] uppercase tracking-[0.14em] text-forest-700 sm:col-start-4 sm:mt-0">{l.verb}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-8 max-w-[56ch] text-ink-700">
+            Finish all three and you graduate. Connect a Solana wallet at the end to claim a graduation badge, the only
+            moment Astute asks for a wallet at all.
+          </p>
+        </section>
+      </Reveal>
 
       {/* What's real, what's pretend */}
-      <section className="mx-auto max-w-5xl px-5 pb-16" aria-labelledby="real-pretend">
-        <h2 id="real-pretend" className="text-[30px] leading-tight sm:text-[36px]">
-          What&apos;s real, what&apos;s pretend
-        </h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <Panel tone="sage" as="div" className="p-6 sm:p-7">
-            <h3 className="font-sans text-[17px] font-medium text-forest-800">Real</h3>
-            <Facts items={REAL} />
-            <Attribution className="mt-5" />
-          </Panel>
-          <Panel tone="well" as="div" className="p-6 sm:p-7">
-            <h3 className="font-sans text-[17px] font-medium text-ink-900">Pretend</h3>
-            <Facts items={PRETEND} />
-          </Panel>
-        </div>
-      </section>
+      <Reveal>
+        <section className="mx-auto max-w-5xl px-5 pb-16" aria-labelledby="real-pretend">
+          <h2 id="real-pretend" className="text-[30px] leading-tight sm:text-[36px]">
+            What&apos;s real, what&apos;s pretend
+          </h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <Panel tone="sage" as="div" className="p-6 sm:p-7">
+              <h3 className="font-sans text-[17px] font-medium text-forest-800">Real</h3>
+              <Facts items={REAL} />
+              <Attribution className="mt-5" />
+            </Panel>
+            <Panel tone="well" as="div" className="p-6 sm:p-7">
+              <h3 className="font-sans text-[17px] font-medium text-ink-900">Pretend</h3>
+              <Facts items={PRETEND} />
+            </Panel>
+          </div>
+        </section>
+      </Reveal>
 
       {/* The badge */}
-      <section className="border-t border-ivory-200 bg-ivory-100/70" aria-labelledby="badge">
-        <div className="mx-auto grid max-w-5xl gap-8 px-5 py-14 sm:grid-cols-[240px_1fr] sm:items-center sm:gap-12">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/api/badge/image"
-            alt="The Astute Graduate badge: a dark green seal"
-            width={240}
-            height={240}
-            loading="lazy"
-            className="size-[200px] justify-self-center rounded-full sm:size-[240px]"
-          />
-          <div>
-            <h2 id="badge" className="text-[30px] leading-tight sm:text-[36px]">
-              Three skills, one badge
-            </h2>
-            <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-3">
-              {SKILLS.map(([mission, skill]) => (
-                <li key={mission} className="border-l-2 border-sage-300 pl-4">
-                  <p className="font-medium text-ink-900">{skill}</p>
-                  <p className="text-[14px] text-ink-600">{mission}</p>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 text-ink-700">Finish all three missions, then claim it with any Solana wallet.</p>
+      <Reveal>
+        <section className="border-t border-ivory-200 bg-ivory-100/70" aria-labelledby="badge">
+          <div className="mx-auto grid max-w-5xl gap-8 px-5 py-14 sm:grid-cols-[240px_1fr] sm:items-center sm:gap-12">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/api/badge/image"
+              alt="The Astute Graduate badge: a dark green seal"
+              width={240}
+              height={240}
+              loading="lazy"
+              className="size-[200px] justify-self-center rounded-full sm:size-[240px]"
+            />
+            <div>
+              <h2 id="badge" className="text-[30px] leading-tight sm:text-[36px]">
+                Three skills, one badge
+              </h2>
+              <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-3">
+                {SKILLS.map(([mission, skill]) => (
+                  <li key={mission} className="border-l-2 border-sage-300 pl-4">
+                    <p className="font-medium text-ink-900">{skill}</p>
+                    <p className="text-[14px] text-ink-600">{mission}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-ink-700">Finish all three missions, then claim it with any Solana wallet.</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Reveal>
 
-      <HomeWallet />
+      <Reveal>
+        <HomeWallet />
+      </Reveal>
 
       <footer className="mx-auto max-w-5xl px-5 py-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

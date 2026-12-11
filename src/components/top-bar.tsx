@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMarket } from "./providers";
 import { useProgress } from "@/lib/progress";
 import { practiceWalletUsd } from "@/lib/wallet";
+import { Count } from "./count";
 import { cx } from "./ui";
 
 export function Wordmark({ className }: { className?: string }) {
@@ -31,7 +32,7 @@ export function TopBar() {
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-1.5 sm:flex" aria-label={`${done.filter(Boolean).length} of 3 missions complete`}>
             {done.map((d, i) => (
-              <span key={i} className={cx("size-2 rounded-full transition-colors", d ? "bg-forest-700" : "bg-ivory-300")} />
+              <span key={i} className={cx("size-2 rounded-full transition-[background-color,scale] duration-300", d ? "bg-forest-700" : "scale-75 bg-ivory-300")} />
             ))}
           </div>
           <Link
@@ -39,7 +40,7 @@ export function TopBar() {
             className="flex min-h-11 items-center gap-2 rounded-full bg-white/80 px-4 text-[14px] ring-1 ring-inset ring-ivory-200 transition hover:ring-sage-300"
           >
             <span className="text-ink-600">Practice wallet</span>
-            <span className="tabular font-medium text-ink-900">{wallet === null ? "—" : money(wallet)}</span>
+            <span className="tabular font-medium text-ink-900">{wallet === null ? "—" : <Count value={wallet} format={money} remember="top-bar" duration={700} />}</span>
           </Link>
         </div>
       </div>

@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Count } from "@/components/count";
+import { Expand } from "@/components/motion";
 import { useMarket } from "@/components/providers";
-import { Address, Attribution, Button, Eyebrow, Panel, Spinner, TokenAvatar, cx } from "@/components/ui";
+import { Address, Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, Spinner, Steps, TokenAvatar, cx } from "@/components/ui";
 import { ageFrom, formatDate, formatTokenAmount } from "@/lib/format";
+import { scrollStyle } from "@/lib/motion";
 import { completeMission, recordMistake, useProgress } from "@/lib/progress";
 import type { ExitQuote, SpotCase, SpotDeck, SpotToken } from "@/lib/spot/types";
 
@@ -62,7 +65,7 @@ export function SpotTheFake() {
           });
         }
         setIndex((i) => i + 1);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: scrollStyle() });
       }}
     />
   );
@@ -85,7 +88,7 @@ function CaseView({ deck, c, index, total, onDone }: { deck: SpotDeck; c: SpotCa
     setCheckedBeforeChoice(opened.has("address"));
     setChoice(label);
     setOpened(new Set(ROWS.map((r) => r.id)));
-    setTimeout(() => outcomeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    setTimeout(() => outcomeRef.current?.scrollIntoView({ behavior: scrollStyle(), block: "start" }), 120);
   };
 
   return (
@@ -94,11 +97,7 @@ function CaseView({ deck, c, index, total, onDone }: { deck: SpotDeck; c: SpotCa
         <Eyebrow>
           Spot the Fake · Case {index + 1} of {total}
         </Eyebrow>
-        <div className="flex gap-1.5" aria-hidden>
-          {Array.from({ length: total }).map((_, i) => (
-            <span key={i} className={cx("h-1 w-8 rounded-full", i < index ? "bg-forest-700" : i === index ? "bg-sage-300" : "bg-ivory-300")} />
-          ))}
-        </div>
+        <Steps index={index} total={total} />
       </div>
 
       {/* The prompt, styled as the thing that reached you */}
@@ -122,7 +121,7 @@ function CaseView({ deck, c, index, total, onDone }: { deck: SpotDeck; c: SpotCa
 
         <div className="mt-4 divide-y divide-ivory-200 overflow-hidden rounded-[var(--radius-panel)] bg-white/60 ring-1 ring-ivory-200">
           {ROWS.map((row) => (
-            <EvidenceRow key={row.id} row={row} c={c} open={opened.has(row.id)} onOpen={() => open(row.id)} />
+            <EvidenceRow key={row.id} row={row} c={c} open={opened.has(row.id)} instant={!!choice} onOpen={() => open(row.id)} />
           ))}
         </div>
 
@@ -192,7 +191,7 @@ function TokenHeader({ t, chosen, revealed }: { t: SpotToken; chosen: boolean; r
   );
 }
 
-function EvidenceRow({ row, c, open, onOpen }: { row: (typeof ROWS)[number]; c: SpotCase; open: boolean; onOpen: () => void }) {
+function EvidenceRow({ row, c, open, instant, onOpen }: { row: (typeof ROWS)[number]; c: SpotCase; open: boolean; instant: boolean; onOpen: () => void }) {
   const { money } = useMarket();
   const key = row.id === "address";
 
@@ -211,27 +210,32 @@ function EvidenceRow({ row, c, open, onOpen }: { row: (typeof ROWS)[number]; c: 
       </div>
 
       {open && row.id !== "address" && (
-        <div className={cx("mt-3 grid animate-rise gap-2 sm:gap-4", colsFor(c))}>
-          {c.tokens.map((t) => (
-            <div key={t.label} className="rounded-[var(--radius-control)] bg-ivory-100 px-2 py-3 text-center sm:px-4">
+        <Expand instant={instant} className={cx("grid gap-2 pt-3 sm:gap-4", colsFor(c))}>
+          {c.tokens.map((t, i) => (
+            <div
+              key={t.label}
+              className="animate-fade rounded-[var(--radius-control)] bg-ivory-100 px-2 py-3 text-center sm:px-4"
+              style={{ animationDelay: `${i * 60}ms` }}
+            >
               <Cell row={row.id} t={t} money={money} />
             </div>
           ))}
-        </div>
+        </Expand>
       )}
 
       {open && row.id === "address" && (
-        <div className="mt-4 animate-rise">
+        <Expand instant={instant} className="pt-4">
           <div className="rounded-[var(--radius-control)] bg-white px-4 py-3 ring-1 ring-sage-200">
             <p className="text-[13px] text-ink-600">Coingecko lists {c.coinName}&apos;s Solana address as</p>
-            <Address value={c.official.address} className="mt-1" />
+            <Address value={c.official.address} trace={!instant} className="mt-1" />
           </div>
           <div className={cx("mt-3 grid gap-2 sm:gap-4", colsFor(c))}>
-            {c.tokens.map((t) => (
+            {c.tokens.map((t, i) => (
               <div
                 key={t.label}
+                style={{ animationDelay: `${150 + i * 90}ms` }}
                 className={cx(
-                  "rounded-[var(--radius-control)] px-2 py-3 text-center sm:px-4",
+                  "animate-fade rounded-[var(--radius-control)] px-2 py-3 text-center sm:px-4",
                   t.genuine ? "bg-forest-700 text-ivory-50" : "bg-ivory-100 text-ink-900",
                 )}
               >
@@ -243,7 +247,7 @@ function EvidenceRow({ row, c, open, onOpen }: { row: (typeof ROWS)[number]; c: 
               </div>
             ))}
           </div>
-        </div>
+        </Expand>
       )}
     </div>
   );
@@ -344,7 +348,7 @@ function Outcome({
     return (
       <section className="mt-12 animate-rise">
         <Panel tone="sage" className="p-6 sm:p-9">
-          <Eyebrow className="text-forest-700">Correct</Eyebrow>
+          <Eyebrow className="text-forest-700"><CheckDraw />Correct</Eyebrow>
           <h2 className="mt-3 text-[32px] leading-tight sm:text-[40px]">
             {chosen.label} is {c.coinName}.
           </h2>
@@ -391,15 +395,15 @@ function Outcome({
             <h2 className="mt-3 text-[30px] leading-tight sm:text-[38px]">
               {cons.kind === "buy" && loss.sellable && loss.back >= loss.worth * 0.9 ? (
                 <>
-                  You&apos;d own <span className="tabular text-coral-700">{money(loss.back)}</span> of the wrong token.
+                  You&apos;d own <Count value={loss.back} from={0} format={money} duration={900} className="tabular text-coral-700" /> of the wrong token.
                 </>
               ) : cons.kind === "buy" ? (
                 <>
-                  Your {worthLabel} would be worth <span className="tabular text-coral-700">{loss.sellable ? money(loss.back) : "nothing you could sell"}</span>.
+                  Your {worthLabel} would be worth <span className="tabular text-coral-700">{loss.sellable ? <Count value={loss.back} from={loss.worth} format={money} duration={900} /> : "nothing you could sell"}</span>.
                 </>
               ) : (
                 <>
-                  Those {worthLabel} would sell for <span className="tabular text-coral-700">{loss.sellable ? money(loss.back) : "nothing"}</span>, not{" "}
+                  Those {worthLabel} would sell for <span className="tabular text-coral-700">{loss.sellable ? <Count value={loss.back} from={loss.worth} format={money} duration={900} /> : "nothing"}</span>, not{" "}
                   {money(cons.tokens)}.
                 </>
               )}
@@ -455,17 +459,21 @@ function MoneyDrain({ worth, back, sellable, money, startLabel }: { worth: numbe
   );
 }
 
+function differences(a: string, b: string) {
+  return new Set([...a].flatMap((ch, i) => (b[i] === ch ? [] : [i])));
+}
+
 function AddressLesson({ c, chosen }: { c: SpotCase; chosen: SpotToken }) {
   const same = chosen.address === c.official.address;
   return (
     <div className="mt-6 grid gap-3 sm:grid-cols-2">
       <div className="rounded-[var(--radius-control)] bg-white/80 p-4 ring-1 ring-ivory-200">
         <p className="text-[13px] text-ink-600">You picked</p>
-        <Address value={chosen.address} className="mt-1" />
+        <Address value={chosen.address} highlight={differences(chosen.address, c.official.address)} trace className="mt-1" />
       </div>
       <div className="rounded-[var(--radius-control)] bg-white/80 p-4 ring-1 ring-sage-200">
         <p className="text-[13px] text-ink-600">Coingecko lists {c.coinName} as</p>
-        <Address value={c.official.address} className="mt-1" />
+        <Address value={c.official.address} trace className="mt-1" />
       </div>
       <p className="text-[15px] text-ink-700 sm:col-span-2">
         {same ? (
@@ -549,12 +557,34 @@ function Loading() {
     <div className="pt-16" aria-live="polite">
       <Eyebrow>Spot the Fake</Eyebrow>
       <h1 className="mt-4 text-[40px] leading-tight">Gathering today&apos;s tokens…</h1>
-      <p className="mt-3 flex items-center gap-3 text-ink-700">
-        <Spinner className="text-forest-700" /> Searching Solana for tokens that share a famous name.
-      </p>
-      <div className="mt-10 grid grid-cols-3 gap-3">
+      <p className="mt-3 text-ink-700">Searching Solana for tokens that share a famous name.</p>
+      {/* The shape of the case that's coming */}
+      <div className="mt-8 grid gap-6 sm:grid-cols-2 sm:items-end" aria-hidden>
+        <div className="border-l-2 border-sage-300 pl-5">
+          <Skeleton className="h-7 w-full" />
+          <Skeleton className="mt-2 h-7 w-3/4" />
+        </div>
+        <Skeleton className="h-6 w-4/5" />
+      </div>
+      <div className="mt-10 grid grid-cols-3 gap-2 sm:gap-4" aria-hidden>
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-44 animate-pulse rounded-[var(--radius-panel)] bg-ivory-100" style={{ animationDelay: `${i * 120}ms` }} />
+          <div key={i} className="flex h-[188px] flex-col items-center gap-3 rounded-[var(--radius-panel)] bg-white/60 py-4 ring-1 ring-ivory-200">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="size-11 rounded-full" />
+            <Skeleton className="h-4 w-14" />
+            <Skeleton className="h-3 w-20" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 divide-y divide-ivory-200 rounded-[var(--radius-panel)] bg-white/60 ring-1 ring-ivory-200" aria-hidden>
+        {ROWS.map((r) => (
+          <div key={r.id} className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6">
+            <div className="w-full">
+              <Skeleton className="h-4 w-2/5" />
+              <Skeleton className="mt-2 h-3 w-4/5" />
+            </div>
+            <Skeleton className="h-12 w-24 shrink-0" />
+          </div>
         ))}
       </div>
     </div>

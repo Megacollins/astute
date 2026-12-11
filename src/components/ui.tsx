@@ -15,7 +15,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium transition-[background-color,box-shadow,transform,color] duration-200 ease-[var(--ease-calm)] active:translate-y-px disabled:pointer-events-none disabled:opacity-45 select-none";
+  "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium transition-[background-color,box-shadow,translate,scale,color] duration-200 ease-[var(--ease-calm)] active:translate-y-px active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45 select-none";
 const buttonVariants = {
   primary: "bg-forest-700 text-ivory-50 hover:bg-forest-800 shadow-[0_1px_0_rgba(19,41,30,.25),inset_0_1px_0_rgba(255,255,255,.08)]",
   secondary: "bg-ivory-50 text-forest-800 ring-1 ring-inset ring-ivory-300 hover:ring-forest-700/40 hover:bg-white",
@@ -54,12 +54,15 @@ export function Address({
   highlight,
   className,
   compact,
+  trace,
 }: {
   value: string;
   /** Character indexes to mark as different (for side-by-side comparison). */
   highlight?: Set<number>;
   className?: string;
   compact?: boolean;
+  /** Walk through the characters one by one, the way someone comparing two addresses would. */
+  trace?: boolean;
 }) {
   if (compact) {
     return (
@@ -82,7 +85,11 @@ export function Address({
               const i = idx++;
               const diff = highlight?.has(i);
               return (
-                <span key={i} className={diff ? "rounded-[3px] bg-coral-100 text-coral-700" : undefined}>
+                <span
+                  key={i}
+                  className={cx(diff && "rounded-[3px] bg-coral-100 text-coral-700", trace && (diff ? "animate-trace-diff" : "animate-trace-same"))}
+                  style={trace ? { animationDelay: `${i * 14}ms` } : undefined}
+                >
                   {ch}
                 </span>
               );
@@ -186,4 +193,41 @@ export function Spinner({ className }: { className?: string }) {
       className={cx("inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent", className)}
     />
   );
+}
+
+/* ───────── Progress through a mission's cases ───────── */
+export function Steps({ index, total }: { index: number; total: number }) {
+  return (
+    <div className="flex gap-1.5" aria-hidden>
+      {Array.from({ length: total }).map((_, i) => (
+        <span key={i} className={cx("h-1 w-8 overflow-hidden rounded-full", i === index ? "bg-sage-300" : "bg-ivory-300")}>
+          {i < index && <span className={cx("block h-full origin-left bg-forest-700", i === index - 1 && "animate-fill")} />}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* ───────── A tick that draws itself: quiet confirmation ───────── */
+export function CheckDraw() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className="mr-2 inline-block -translate-y-px align-middle">
+      <path
+        d="M3 8.5 L6.5 12 L13 4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+        strokeDasharray={1}
+        className="animate-draw"
+      />
+    </svg>
+  );
+}
+
+/* ───────── Skeleton: a placeholder in the shape of what's coming ───────── */
+export function Skeleton({ className }: { className?: string }) {
+  return <span aria-hidden className={cx("block animate-skeleton rounded-[8px] bg-ivory-200", className)} />;
 }
