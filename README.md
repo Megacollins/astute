@@ -9,6 +9,7 @@ Astute is a practice ground for using crypto safely on Solana. Learners get a pr
 Built for the Long Tail hackathon (Superteam × Coingecko API), Consumer Apps track.
 
 ![Welcome](docs/screenshots/01-welcome.png)
+![The landing page compares a whole address, then shows a live look-alike](docs/screenshots/01b-landing-address.png)
 
 ---
 
