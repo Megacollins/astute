@@ -482,7 +482,7 @@ const LESSONS: Record<
     caughtTitle: "Same start, same end, different person.",
     ruleTitle: "Never copy an address from your activity",
     rule: () =>
-      "This is called address poisoning. Look-alikes can match the first six characters and the last four, which beats the quick check you learned for tokens. When sending, use your saved contacts or ask the person for their address again, and compare it in full.",
+      "This is called address poisoning. Look-alikes can match the first six characters and the last four, so glancing at the two ends is not enough. When sending, use your saved contacts or ask the person for their address again, and compare it in full.",
   },
   mint: {
     sentTitle: (t, loss) => `${t.amount} ${t.token} (${loss}) would have been sent to a token, not a seller.`,

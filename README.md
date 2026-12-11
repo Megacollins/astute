@@ -93,7 +93,7 @@ Coingecko is the source of truth for what a token *is* and what the market looks
 
 ## Design
 
-Warm ivory paper, sage and forest green, charcoal text, coral only for warnings. Newsreader for the headlines, Instrument Sans for text, IBM Plex Mono for addresses. Addresses are grouped in fours with the first and last characters in bold, which are the characters the lessons teach people to check. Motion respects `prefers-reduced-motion`. Progress is kept in the browser (localStorage); there are no accounts.
+Warm ivory paper, sage and forest green, charcoal text, coral only for warnings. Newsreader for the headlines, Instrument Sans for text, IBM Plex Mono for addresses. Addresses are grouped in fours so people can compare the whole thing, block by block. The lessons teach that the start and end alone can be faked. Motion respects `prefers-reduced-motion`. Progress is kept in the browser (localStorage); there are no accounts.
 
 ---
 

@@ -475,7 +475,7 @@ function AddressLesson({ c, chosen }: { c: SpotCase; chosen: SpotToken }) {
             Starts <b className="font-mono font-medium">{chosen.address.slice(0, 4)}</b> vs{" "}
             <b className="font-mono font-medium">{c.official.address.slice(0, 4)}</b>, ends{" "}
             <b className="font-mono font-medium">{chosen.address.slice(-4)}</b> vs{" "}
-            <b className="font-mono font-medium">{c.official.address.slice(-4)}</b>. Checking just those eight characters would have caught it.
+            <b className="font-mono font-medium">{c.official.address.slice(-4)}</b>. Here even the ends differ, but those can be faked too, so always compare the whole address.
           </>
         )}
       </p>
@@ -514,7 +514,7 @@ function Summary({ deck, results }: { deck: SpotDeck; results: Result[] }) {
         <ol className="mt-5 grid gap-5 sm:grid-cols-3">
           {[
             ["Find the real address", "Look the coin up on Coingecko and copy its Solana address from there, not from a post or a DM."],
-            ["Compare both ends", "Check at least the first and last four characters of the token you're about to buy or accept."],
+            ["Compare the whole address", "Every character, from start to end. Scammers can match the beginning and the end, so those alone prove nothing."],
             ["Treat the rest as clues", "Liquidity, age and holders help you judge risk. They never prove a token is the one you think."],
           ].map(([t, d], i) => (
             <li key={t}>
