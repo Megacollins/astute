@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { useMarket } from "./providers";
 import { useProgress } from "@/lib/progress";
 import { practiceWalletUsd } from "@/lib/wallet";
@@ -19,11 +20,17 @@ export function Wordmark({ className }: { className?: string }) {
   );
 }
 
+/** Dots already shown as complete in this visit, so only a new completion lights up. */
+const seenDots: boolean[] = [];
+
 export function TopBar() {
   const { prices, money } = useMarket();
   const progress = useProgress();
   const wallet = practiceWalletUsd(prices, progress.avoidedLossUsd);
   const done = (["spot", "swap", "send"] as const).map((m) => progress.missions[m].done);
+  useEffect(() => {
+    done.forEach((d, i) => d && (seenDots[i] = true));
+  });
 
   return (
     <header className="sticky top-0 z-30 border-b border-ivory-200/80 bg-ivory-50/90 backdrop-blur-[6px]">
@@ -32,7 +39,7 @@ export function TopBar() {
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-1.5 sm:flex" aria-label={`${done.filter(Boolean).length} of 3 missions complete`}>
             {done.map((d, i) => (
-              <span key={i} className={cx("size-2 rounded-full transition-[background-color,scale] duration-300", d ? "bg-forest-700" : "scale-75 bg-ivory-300")} />
+              <span key={i} className={cx("size-2 rounded-full transition-[background-color,scale] duration-300", d ? "bg-forest-700" : "scale-75 bg-ivory-300", d && !seenDots[i] && "animate-lit")} />
             ))}
           </div>
           <Link

@@ -166,8 +166,9 @@ function TokenHeader({ t, chosen, revealed }: { t: SpotToken; chosen: boolean; r
   return (
     <div
       className={cx(
-        "flex flex-col items-center gap-2 rounded-[var(--radius-panel)] px-1 py-4 text-center transition-[background-color,box-shadow] duration-300 sm:px-4",
-        chosen ? "bg-sage-100 ring-2 ring-forest-700" : "bg-white/60 ring-1 ring-ivory-200",
+        "flex flex-col items-center gap-2 rounded-[var(--radius-panel)] px-1 py-4 text-center transition-[background-color,box-shadow,opacity] duration-500 sm:px-4",
+        chosen ? "bg-sage-100 ring-2 ring-forest-700" : revealed && t.genuine ? "bg-white/80 ring-2 ring-forest-700/40" : "bg-white/60 ring-1 ring-ivory-200",
+        revealed && !t.genuine && !chosen && "opacity-60",
       )}
     >
       <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-600">{t.label}</p>
@@ -176,11 +177,11 @@ function TokenHeader({ t, chosen, revealed }: { t: SpotToken; chosen: boolean; r
         <p className="truncate font-medium text-ink-900">{t.symbol}</p>
         <p className="line-clamp-2 text-[13px] leading-snug text-ink-600">{t.name}</p>
       </div>
-      <Address value={t.address} compact />
+      <Address value={t.address} compact link />
       {revealed && (
         <span
           className={cx(
-            "mt-1 animate-fade rounded-full px-2.5 py-1 text-[12px] font-medium",
+            "mt-1 animate-rise rounded-full px-2.5 py-1 text-[12px] font-medium [animation-delay:150ms]",
             t.genuine ? "bg-forest-700 text-ivory-50" : "bg-ivory-200 text-ink-700",
           )}
         >
@@ -194,6 +195,7 @@ function TokenHeader({ t, chosen, revealed }: { t: SpotToken; chosen: boolean; r
 function EvidenceRow({ row, c, open, instant, onOpen }: { row: (typeof ROWS)[number]; c: SpotCase; open: boolean; instant: boolean; onOpen: () => void }) {
   const { money } = useMarket();
   const key = row.id === "address";
+  const maxLiquidity = Math.max(1, ...c.tokens.map((t) => t.liquidityUsd ?? 0));
 
   return (
     <div className={cx("px-4 py-4 sm:px-6", key && "bg-sage-50")}>
@@ -217,7 +219,7 @@ function EvidenceRow({ row, c, open, instant, onOpen }: { row: (typeof ROWS)[num
               className="animate-fade rounded-[var(--radius-control)] bg-ivory-100 px-2 py-3 text-center sm:px-4"
               style={{ animationDelay: `${i * 60}ms` }}
             >
-              <Cell row={row.id} t={t} money={money} />
+              <Cell row={row.id} t={t} money={money} maxLiquidity={maxLiquidity} animate={!instant} order={i} />
             </div>
           ))}
         </Expand>
@@ -229,39 +231,80 @@ function EvidenceRow({ row, c, open, instant, onOpen }: { row: (typeof ROWS)[num
             <p className="text-[13px] text-ink-600">Coingecko lists {c.coinName}&apos;s Solana address as</p>
             <Address value={c.official.address} trace={!instant} className="mt-1" />
           </div>
-          <div className={cx("mt-3 grid gap-2 sm:gap-4", colsFor(c))}>
-            {c.tokens.map((t, i) => (
-              <div
-                key={t.label}
-                style={{ animationDelay: `${150 + i * 90}ms` }}
-                className={cx(
-                  "animate-fade rounded-[var(--radius-control)] px-2 py-3 text-center sm:px-4",
-                  t.genuine ? "bg-forest-700 text-ivory-50" : "bg-ivory-100 text-ink-900",
-                )}
-              >
-                <p className="font-mono text-[13px]">
-                  {t.address.slice(0, 4)}…{t.address.slice(-4)}
-                </p>
-                <p className="mt-1 text-[13px] font-medium">{t.genuine ? "Matches" : "Different"}</p>
-                {!t.genuine && t.coingeckoCoinId && <p className="mt-0.5 text-[12px] text-ink-600">Has its own, separate listing</p>}
-              </div>
-            ))}
-          </div>
+          <ul className="mt-3 grid gap-2">
+            {c.tokens.map((t, i) => {
+              const same = t.address === c.official.address;
+              const settle = instant ? undefined : { animationDelay: `${700 + i * 120}ms` };
+              return (
+                <li key={t.label} className="rounded-[var(--radius-control)] bg-white/70 px-4 py-3 ring-1 ring-ivory-200">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <p className="text-[13px] font-medium text-ink-900">{t.label}</p>
+                    <span
+                      style={settle}
+                      className={cx(
+                        "rounded-full px-2.5 py-0.5 text-[12px] font-medium",
+                        !instant && "animate-rise",
+                        same ? "bg-forest-700 text-ivory-50" : "bg-coral-50 text-coral-700",
+                      )}
+                    >
+                      {same ? "Matches" : "Different"}
+                    </span>
+                  </div>
+                  <Address value={t.address} against={c.official.address} trace={!instant} className="mt-1" />
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-[12px] text-ink-600">
+                    <span>{!same && t.coingeckoCoinId ? "Has its own, separate listing" : same ? "Every character matches" : "Not the address Coingecko lists"}</span>
+                    <Address value={t.address} compact link className="text-[12px]" />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </Expand>
       )}
     </div>
   );
 }
 
-function Cell({ row, t, money }: { row: RowId; t: SpotToken; money: (n: number) => string }) {
+function Cell({
+  row,
+  t,
+  money,
+  maxLiquidity,
+  animate,
+  order,
+}: {
+  row: RowId;
+  t: SpotToken;
+  money: (n: number) => string;
+  maxLiquidity: number;
+  animate: boolean;
+  order: number;
+}) {
   const none = <span className="text-[14px] text-ink-600">Not available</span>;
   switch (row) {
     case "liquidity":
-      return t.liquidityUsd === null ? none : <span className="tabular font-serif text-[19px] text-ink-900 sm:text-[22px]">{money(t.liquidityUsd)}</span>;
+      return t.liquidityUsd === null ? (
+        none
+      ) : (
+        <span className="block">
+          <span className="tabular block font-serif text-[19px] text-ink-900 sm:text-[22px]">{money(t.liquidityUsd)}</span>
+          {/* Drawn to scale against the deepest of the three, so a thin copy looks thin. */}
+          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-ivory-200" aria-hidden>
+            <span
+              className={cx("block h-full origin-left rounded-full bg-sage-600", animate && "animate-fill")}
+              style={{
+                width: `${Math.max(1.5, (t.liquidityUsd / maxLiquidity) * 100)}%`,
+                animationDuration: "800ms",
+                animationDelay: `${120 + order * 90}ms`,
+              }}
+            />
+          </span>
+        </span>
+      );
     case "age": {
       const a = ageFrom(t.oldestPoolCreatedAt);
       return a ? (
-        <span>
+        <span className={cx("block", animate && "animate-rise")} style={animate ? { animationDelay: `${order * 80}ms` } : undefined}>
           <span className="block font-serif text-[19px] text-ink-900 sm:text-[22px]">{a.label}</span>
           <span className="text-[12px] text-ink-600">ago</span>
         </span>
@@ -274,7 +317,13 @@ function Cell({ row, t, money }: { row: RowId; t: SpotToken; money: (n: number) 
         none
       ) : (
         <span>
-          <span className="tabular block font-serif text-[19px] text-ink-900 sm:text-[22px]">{formatTokenAmount(t.holdersCount)}</span>
+          <Count
+            value={t.holdersCount}
+            from={animate ? 0 : undefined}
+            format={(n) => formatTokenAmount(Math.round(n))}
+            duration={800}
+            className="tabular block font-serif text-[19px] text-ink-900 sm:text-[22px]"
+          />
           {t.top10Pct !== null && <span className="text-[12px] leading-tight text-ink-600">top 10 hold {Math.round(t.top10Pct)}%</span>}
         </span>
       );

@@ -88,7 +88,7 @@ Coingecko is the source of truth for what a token *is* and what the market looks
   - Astute's own wallet pays the fee and mints the badge to the learner.
   - It's **non-transferable**: a `PermanentFreezeDelegate` plugin set to frozen, with authority `None`, so nobody can unfreeze it.
   - **One per wallet, capped:** the server checks the chain for an existing badge from the collection, and the collection's `numMinted` enforces a hard cap. Nothing extra needs to run.
-  - Collection: [`EPQDt161gABzhRvBXZXMjE4dg3JzgiUmt44cbZQR4fuz`](https://solscan.io/account/EPQDt161gABzhRvBXZXMjE4dg3JzgiUmt44cbZQR4fuz?cluster=devnet) (devnet). To see the badge in Phantom or Solflare, switch the wallet to devnet (testnet mode).
+  - Collection: [`EPQDt161gABzhRvBXZXMjE4dg3JzgiUmt44cbZQR4fuz`](https://solscan.io/account/EPQDt161gABzhRvBXZXMjE4dg3JzgiUmt44cbZQR4fuz?cluster=devnet) (devnet). To see the badge in your wallet, switch the wallet to devnet (often called testnet or developer mode).
 
 ---
 
@@ -123,6 +123,7 @@ Open http://localhost:3000.
 | `BADGE_AUTHORITY_SECRET` | For the badge | The app's minting wallet. Create it with `node scripts/create-badge-wallet.mjs`, which never prints the secret |
 | `BADGE_COLLECTION` / `BADGE_COLLECTION_DEVNET` | For the badge | Create the collection with `node --env-file=.env.local scripts/create-collection.mjs devnet <siteUrl>` |
 | `BADGE_MAX_MINTS` | No | Hard cap, default 60 |
+| `BADGE_GRADUATES_SINCE` | No | The landing page lists badges minted after this time (default `2026-12-12T00:00:00Z`, which leaves out pre-launch test mints) |
 
 Without the badge variables, everything works except claiming, which the page explains calmly.
 

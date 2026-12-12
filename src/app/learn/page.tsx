@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { Count } from "@/components/count";
 import { TopBar } from "@/components/top-bar";
 import { useMarket } from "@/components/providers";
@@ -66,6 +67,7 @@ export default function Learn() {
             <h2 className="text-[32px]">Your missions</h2>
             <p className="text-[14px] text-ink-600">{MISSIONS.filter((m) => progress.missions[m.id].done).length} of 3 complete</p>
           </div>
+          <MissionProgress done={MISSIONS.filter((m) => progress.missions[m.id].done).length} />
           <ol className="mt-6 grid gap-4">
             {MISSIONS.map((m, i) => {
               const p = progress.missions[m.id];
@@ -119,6 +121,27 @@ export default function Learn() {
         </p>
       </main>
     </>
+  );
+}
+
+/** What the learner saw last time, so the bar grows only by what they just completed. */
+const seenProgress = { done: null as number | null };
+
+function MissionProgress({ done }: { done: number }) {
+  const from = seenProgress.done ?? 0;
+  useEffect(() => {
+    seenProgress.done = done;
+  }, [done]);
+  return (
+    <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-ivory-200" aria-hidden>
+      {done > 0 && (
+        <div
+          key={done}
+          className="h-full origin-left animate-grow-from rounded-full bg-forest-700"
+          style={{ width: `${(done / 3) * 100}%`, ["--from" as string]: Math.min(1, from / done) }}
+        />
+      )}
+    </div>
   );
 }
 

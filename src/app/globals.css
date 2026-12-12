@@ -51,6 +51,13 @@
   --animate-skeleton: skeleton 1.8s ease-in-out infinite;
   --animate-trace-same: trace-same 420ms var(--ease-calm) both;
   --animate-trace-diff: trace-diff 260ms var(--ease-calm) both;
+  --animate-flow: flow 700ms var(--ease-calm) both;
+  --animate-travel: travel 1000ms var(--ease-calm) 150ms both;
+  --animate-land: land 500ms var(--ease-calm) 1050ms both;
+  --animate-ring: draw 900ms var(--ease-calm) both;
+  --animate-page: page 260ms var(--ease-calm);
+  --animate-dim: dim 500ms var(--ease-calm) both;
+  --animate-grow-from: grow-from 700ms var(--ease-calm) 200ms both;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
@@ -83,6 +90,34 @@
   @keyframes lit {
     from { background-color: var(--color-ivory-300); transform: scale(0.6); }
     to { background-color: var(--color-forest-700); transform: none; }
+  }
+  /* An amount moving from what you pay to what you get. */
+  @keyframes flow {
+    from { left: 0; opacity: 0; }
+    20% { opacity: 1; }
+    to { left: calc(100% - 10px); opacity: 1; }
+  }
+  /* A transfer leaving your wallet and arriving where it was sent. */
+  @keyframes travel {
+    from { left: 0; opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    to { left: calc(100% - 14px); opacity: 0; }
+  }
+  @keyframes land {
+    from { box-shadow: 0 0 0 0 currentColor; }
+    to { box-shadow: 0 0 0 3px currentColor; }
+  }
+  @keyframes page {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* Progress that grows from where it was last seen. */
+  @keyframes grow-from {
+    from { transform: scaleX(var(--from, 0)); }
+  }
+  @keyframes dim {
+    to { opacity: 0.45; }
   }
   @keyframes skeleton {
     0%, 100% { opacity: 1; }
@@ -129,7 +164,7 @@
   }
   p { text-wrap: pretty; }
   /* Pages ease in; the top bar stays put because it sits outside main. */
-  main { animation: fade 220ms var(--ease-calm); }
+  main { animation: page 260ms var(--ease-calm); }
 }
 
 /* A faint paper grain, so ivory never looks like flat beige. */
@@ -151,6 +186,14 @@
   [data-reveal] { transition: opacity 300ms var(--ease-calm), transform 300ms var(--ease-calm); }
   [data-reveal="waiting"] { opacity: 0; transform: translateY(14px); transition: none; }
   [data-reveal="waiting"] * { animation-play-state: paused !important; }
+  /* Items in a revealed list arrive one after another. */
+  [data-reveal] [data-stagger] > * { transition: opacity 320ms var(--ease-calm), transform 320ms var(--ease-calm); }
+  [data-reveal="waiting"] [data-stagger] > * { opacity: 0; transform: translateY(10px); }
+  [data-stagger] > :nth-child(2) { transition-delay: 70ms; }
+  [data-stagger] > :nth-child(3) { transition-delay: 140ms; }
+  [data-stagger] > :nth-child(4) { transition-delay: 210ms; }
+  [data-stagger] > :nth-child(5) { transition-delay: 280ms; }
+  [data-stagger] > :nth-child(n + 6) { transition-delay: 350ms; }
   .hairline { border-color: var(--color-ivory-200); }
 }
 

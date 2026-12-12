@@ -139,7 +139,8 @@ export function SwapSmart() {
         <PoolCard t={pair.deep} other={pair.thin} tag="A widely traded token" />
         <PoolCard t={pair.thin} other={pair.deep} tag="A smaller token, trending today" />
       </section>
-      <Attribution className="mt-3" onchain asOf={pair.asOf} snapshot={pair.source === "snapshot"} />
+      <p className="mt-3 animate-fade text-[13px] text-ink-600 [animation-delay:300ms]">Both gauges are drawn to the same scale.</p>
+      <Attribution className="mt-1" onchain asOf={pair.asOf} snapshot={pair.source === "snapshot"} />
 
       {/* Predict */}
       {!prediction && (
@@ -284,8 +285,8 @@ const pct = (x: number) => (x < 0.001 ? "under 0.1%" : `${(x * 100).toFixed(x < 
 function PoolCard({ t, other, tag }: { t: SwapToken; other: SwapToken; tag: string }) {
   const { money } = useMarket();
   const max = Math.max(t.liquidityUsd, other.liquidityUsd);
-  // square-root scale so the thin pool stays visible next to the deep one
-  const fill = Math.max(0.04, Math.sqrt(t.liquidityUsd / max));
+  // Drawn to scale: the thin pool really is that much smaller.
+  const fill = Math.max(0.03, t.liquidityUsd / max);
   return (
     <Panel className="flex gap-5 p-5 sm:p-6">
       <div className="relative w-14 shrink-0 overflow-hidden rounded-[10px] bg-ivory-100 ring-1 ring-ivory-200" aria-hidden>
@@ -363,7 +364,12 @@ function QuoteCard({ t, c, state, amount, worst }: { t: SwapToken; c: Cost | nul
   const heavy = c.lostUsd > c.paidUsd * 0.02;
   return (
     <Panel className={cx("animate-fade p-6", heavy && "ring-coral-100")}>
-      <div className="flex items-center gap-3">
+      {/* The amount you swap, moving from SOL into the token */}
+      <div className="flex items-center gap-2">
+        <span className="tabular shrink-0 rounded-full bg-ivory-100 px-2.5 py-1 text-[13px] font-medium text-ink-900">{amount} SOL</span>
+        <span className="relative h-px min-w-8 flex-1 border-t border-dashed border-sage-300" aria-hidden>
+          <span key={amount} className="absolute -top-[5.5px] size-2.5 animate-flow rounded-full bg-forest-700" />
+        </span>
         <TokenAvatar src={t.imageUrl} symbol={t.symbol} size={28} />
         <p className="font-medium text-ink-900">Into {t.symbol}</p>
       </div>

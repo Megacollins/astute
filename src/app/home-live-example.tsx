@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useMarket } from "@/components/providers";
 import { Address, Attribution, Button, TokenAvatar } from "@/components/ui";
 import { formatTokenAmount } from "@/lib/format";
+import { loadDeck } from "@/lib/spot/deck-client";
 import type { SpotCase, SpotDeck, SpotToken } from "@/lib/spot/types";
 
 /**
@@ -29,10 +30,7 @@ export function HomeLiveExample() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetch("/api/spot/cases")
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setDeck)
-      .catch(() => setFailed(true));
+    loadDeck().then(setDeck, () => setFailed(true));
   }, []);
 
   const found = deck && pickPair(deck);
@@ -50,7 +48,7 @@ export function HomeLiveExample() {
         )}
       </p>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4" data-stagger>
         {found
           ? found.pair.map((t) => (
               <div key={t.address} className="min-w-0 animate-fade rounded-[var(--radius-panel)] bg-white/60 p-4 ring-1 ring-ivory-200 sm:p-6">
@@ -72,7 +70,7 @@ export function HomeLiveExample() {
                   </div>
                 </dl>
                 <p className="mt-3">
-                  <Address value={t.address} compact />
+                  <Address value={t.address} compact link />
                 </p>
               </div>
             ))

@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/top-bar";
-import { Address, Attribution, Button, Eyebrow, Panel } from "@/components/ui";
+import { Address, Attribution, Button, Eyebrow } from "@/components/ui";
+import { solscan } from "@/lib/solscan";
 import { lookAlikeAddress, rng } from "@/lib/base58";
 import { Reveal } from "@/components/reveal";
+import { HeroDemo } from "./home-demo";
+import { HomeGraduates } from "./home-graduates";
 import { HomeLiveExample } from "./home-live-example";
 import { HomeWallet } from "./home-wallet";
 
@@ -11,16 +14,14 @@ const WIF = "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm";
 const LOOK_ALIKE = lookAlikeAddress(WIF, rng(11));
 const DIFFERENT = new Set([...WIF].flatMap((ch, i) => (LOOK_ALIKE[i] === ch ? [] : [i])));
 
-const REAL = [
-  ["Market data", "Live prices, liquidity and holders from Coingecko."],
-  ["Swap quotes", "Asked from Jupiter at the moment you compare."],
-  ["Address checks", "Looked up on Solana itself."],
-  ["Your badge", "A real collectible on Solana devnet, a test network."],
+const METHOD = [
+  ["Live market data", "Every token, price and liquidity figure comes from the Coingecko API at that moment."],
+  ["The one check that settles it", "A token is genuine only if its address matches the one Coingecko lists."],
+  ["Evidence, never a verdict", "Liquidity, holders and pool age are shown as clues, not safety ratings."],
+  ["Real quotes, pretend money", "Swap costs come from live Jupiter quotes; balances and transfers are simulated."],
+  ["A real badge", "Graduates receive a non-transferable badge on Solana devnet."],
 ];
-const PRETEND = [
-  ["Your balance", "Practice money. It can't be spent or withdrawn."],
-  ["Swaps and sends", "Nothing leaves any wallet, whatever you press."],
-];
+const COLLECTION = process.env.BADGE_COLLECTION_DEVNET;
 const SKILLS = [
   ["Spot the Fake", "Token identity"],
   ["Swap Smart", "Swap costs"],
@@ -58,7 +59,8 @@ export default function Home() {
         </Link>
       </header>
 
-      <section className="mx-auto max-w-5xl px-5 pt-10 pb-16 sm:pt-20">
+      <section className="mx-auto grid max-w-5xl gap-12 px-5 pt-10 pb-16 sm:pt-20 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-10">
+        <div>
         <Eyebrow className="animate-rise">Be smarter before you sign</Eyebrow>
         <h1 className="mt-5 max-w-[15ch] animate-rise text-[44px] leading-[1.02] [animation-delay:60ms] sm:text-[68px]">
           Make your first crypto mistakes <em className="text-forest-700">here</em>, not with your money.
@@ -74,6 +76,8 @@ export default function Home() {
           </Button>
           <p className="text-[14px] text-ink-600 sm:ml-3">No sign-up. No real money. About 10 minutes.</p>
         </div>
+        </div>
+        <HeroDemo />
       </section>
 
       {/* Specimen: the one thing a scammer cannot copy */}
@@ -110,7 +114,7 @@ export default function Home() {
       <Reveal>
         <section className="mx-auto max-w-5xl px-5 py-16">
           <Eyebrow>Three short missions</Eyebrow>
-          <ol className="mt-6 divide-y divide-ivory-200 border-y border-ivory-200">
+          <ol className="mt-6 divide-y divide-ivory-200 border-y border-ivory-200" data-stagger>
             {LESSONS.map((l) => (
               <li key={l.n} className="grid grid-cols-[3rem_1fr] gap-x-4 py-7 sm:grid-cols-[4rem_14rem_1fr_auto] sm:items-baseline">
                 <span className="font-serif text-[26px] text-sage-600">{l.n}</span>
@@ -127,23 +131,28 @@ export default function Home() {
         </section>
       </Reveal>
 
-      {/* What's real, what's pretend */}
+      {/* How Astute works */}
       <Reveal>
-        <section className="mx-auto max-w-5xl px-5 pb-16" aria-labelledby="real-pretend">
-          <h2 id="real-pretend" className="text-[30px] leading-tight sm:text-[36px]">
-            What&apos;s real, what&apos;s pretend
+        <section className="mx-auto max-w-5xl px-5 pb-16" aria-labelledby="method">
+          <h2 id="method" className="text-[30px] leading-tight sm:text-[36px]">
+            How Astute works
           </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <Panel tone="sage" as="div" className="p-6 sm:p-7">
-              <h3 className="font-sans text-[17px] font-medium text-forest-800">Real</h3>
-              <Facts items={REAL} />
-              <Attribution className="mt-5" />
-            </Panel>
-            <Panel tone="well" as="div" className="p-6 sm:p-7">
-              <h3 className="font-sans text-[17px] font-medium text-ink-900">Pretend</h3>
-              <Facts items={PRETEND} />
-            </Panel>
-          </div>
+          <ol className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2" data-stagger>
+            {METHOD.map(([title, detail], i) => (
+              <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-x-3">
+                <span className="font-serif text-[24px] leading-none text-sage-600">{i + 1}</span>
+                <div>
+                  <h3 className="font-sans text-[17px] font-medium text-ink-900">{title}</h3>
+                  <p className="mt-1 text-[15px] text-ink-700">{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-8 max-w-[70ch] rounded-[var(--radius-control)] bg-ivory-100 px-4 py-3 text-[14px] text-ink-700">
+            Holder data from Coingecko is in beta and is used only as a supporting clue. The badge is a learning keepsake:
+            mission completion is checked in the browser, and minting is limited to one per wallet.
+          </p>
+          <Attribution className="mt-4" />
         </section>
       </Reveal>
 
@@ -164,7 +173,7 @@ export default function Home() {
               <h2 id="badge" className="text-[30px] leading-tight sm:text-[36px]">
                 Three skills, one badge
               </h2>
-              <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-3">
+              <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-3" data-stagger>
                 {SKILLS.map(([mission, skill]) => (
                   <li key={mission} className="border-l-2 border-sage-300 pl-4">
                     <p className="font-medium text-ink-900">{skill}</p>
@@ -173,6 +182,17 @@ export default function Home() {
                 ))}
               </ul>
               <p className="mt-6 text-ink-700">Finish all three missions, then claim it with any Solana wallet.</p>
+              {COLLECTION && (
+                <a
+                  href={solscan(COLLECTION, { kind: "account", cluster: "devnet" })}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex min-h-11 items-center text-[15px] font-medium text-forest-700 underline decoration-sage-300 underline-offset-2"
+                >
+                  See the Astute Graduates collection on Solscan (devnet) ↗
+                </a>
+              )}
+              <HomeGraduates />
             </div>
           </div>
         </section>
@@ -205,15 +225,3 @@ export default function Home() {
   );
 }
 
-function Facts({ items }: { items: string[][] }) {
-  return (
-    <dl className="mt-4 grid gap-3">
-      {items.map(([what, detail]) => (
-        <div key={what}>
-          <dt className="font-medium text-ink-900">{what}</dt>
-          <dd className="text-[15px] text-ink-700">{detail}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}

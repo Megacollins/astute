@@ -1,0 +1,18 @@
+import { connection } from "next/server";
+import { GRADUATES_CLUSTER, recentGraduates, type Graduate } from "@/lib/server/graduates";
+
+export type RecentGraduates = { cluster: string; graduates: Graduate[] };
+
+/** The latest badges minted, straight from the chain. Empty until someone graduates. */
+export async function GET() {
+  await connection();
+  try {
+    const graduates = await recentGraduates(5);
+    return Response.json({ cluster: GRADUATES_CLUSTER, graduates } satisfies RecentGraduates, {
+      headers: { "cache-control": "public, s-maxage=60, stale-while-revalidate=300" },
+    });
+  } catch {
+    // The RPC didn't answer: show nothing rather than something made up.
+    return Response.json({ cluster: GRADUATES_CLUSTER, graduates: [] } satisfies RecentGraduates);
+  }
+}

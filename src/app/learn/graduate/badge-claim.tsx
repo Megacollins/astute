@@ -11,7 +11,7 @@ import { Address, Button, CheckDraw, Panel, Skeleton, cx } from "@/components/ui
 import { badgeMessage } from "@/lib/badge-message";
 
 export function BadgeClaim() {
-  // No adapters listed: Wallet Standard wallets (Phantom, Solflare, Backpack…) register themselves.
+  // No adapters listed: wallets that follow the Wallet Standard register themselves.
   return (
     <WalletProvider wallets={[]} autoConnect={false}>
       <BadgeClaimInner />
@@ -75,16 +75,22 @@ function BadgeClaimInner() {
   return (
     <section className="mt-16 animate-rise [animation-delay:160ms]" aria-label="Graduation badge">
       <Panel tone="sage" className="grid gap-8 p-6 sm:grid-cols-[220px_1fr] sm:p-8">
-        <Unfold className="max-w-[220px] self-start">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/api/badge/image"
-            alt="Astute Graduate badge"
-            width={220}
-            height={220}
-            className={cx("h-auto w-full rounded-full", phase.k === "done" && "animate-halo")}
-          />
-        </Unfold>
+        <div className="relative w-full max-w-[220px] self-start">
+          {/* Opens once the three mission indicators above have lit up */}
+          <Unfold delay={1.1}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/api/badge/image"
+              alt="Astute Graduate badge"
+              width={220}
+              height={220}
+              className={cx("h-auto w-full rounded-full", phase.k === "done" && "animate-halo")}
+            />
+          </Unfold>
+          <svg viewBox="0 0 100 100" aria-hidden className="pointer-events-none absolute -inset-2 size-[calc(100%+16px)] -rotate-90 text-forest-700/50">
+            <circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" strokeWidth="0.6" pathLength={1} strokeDasharray={1} className="animate-ring [animation-delay:1.5s]" />
+          </svg>
+        </div>
         <div>
           <h2 className="text-[30px] leading-tight">Your graduation badge</h2>
           <p className="mt-2 max-w-[58ch] text-ink-700">
@@ -126,7 +132,7 @@ function BadgeClaimInner() {
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-ink-700">No Solana wallet found in this browser. Phantom, Solflare and Backpack all work.</p>
+                <p className="mt-2 text-ink-700">No Solana wallet found in this browser. Install any Solana wallet extension, then reload this page.</p>
               )}
             </div>
           ) : (

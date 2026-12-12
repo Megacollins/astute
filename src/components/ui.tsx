@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { forwardRef } from "react";
 import { formatDate, groupAddress } from "@/lib/format";
+import { solscan } from "@/lib/solscan";
 
 const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(" ");
 export { cx };
@@ -55,21 +56,43 @@ export function Address({
   className,
   compact,
   trace,
+  against,
+  link,
 }: {
   value: string;
   /** Character indexes to mark as different (for side-by-side comparison). */
   highlight?: Set<number>;
+  /** Compare with this address: matching characters settle into sage, different ones into coral. */
+  against?: string;
+  /** Open the address on Solscan in a new tab. */
+  link?: boolean;
   className?: string;
   compact?: boolean;
   /** Walk through the characters one by one, the way someone comparing two addresses would. */
   trace?: boolean;
 }) {
   if (compact) {
-    return (
-      <span className={cx("font-mono text-[14px] tracking-tight", className)} title={value}>
+    const inner = (
+      <>
         <b className="font-medium text-ink-900">{value.slice(0, 4)}</b>
         <span className="text-ink-400">…</span>
         <b className="font-medium text-ink-900">{value.slice(-4)}</b>
+      </>
+    );
+    return link ? (
+      <a
+        href={solscan(value)}
+        target="_blank"
+        rel="noreferrer"
+        title={`${value} on Solscan`}
+        className={cx("font-mono text-[14px] tracking-tight underline decoration-sage-300 decoration-dotted underline-offset-4 hover:decoration-forest-700", className)}
+      >
+        {inner}
+        <span aria-hidden className="ml-0.5 font-sans text-[11px] text-ink-400">↗</span>
+      </a>
+    ) : (
+      <span className={cx("font-mono text-[14px] tracking-tight", className)} title={value}>
+        {inner}
       </span>
     );
   }
@@ -83,11 +106,16 @@ export function Address({
           <span key={gi} className={edge ? "font-medium text-ink-900" : "text-ink-600"}>
             {g.split("").map((ch) => {
               const i = idx++;
-              const diff = highlight?.has(i);
+              const diff = against ? ch !== against[i] : highlight?.has(i);
+              const match = against !== undefined && !diff;
               return (
                 <span
                   key={i}
-                  className={cx(diff && "rounded-[3px] bg-coral-100 text-coral-700", trace && (diff ? "animate-trace-diff" : "animate-trace-same"))}
+                  className={cx(
+                    diff && "rounded-[3px] bg-coral-100 text-coral-700",
+                    match && "rounded-[3px] bg-sage-100 text-forest-800",
+                    trace && (diff || match ? "animate-trace-diff" : "animate-trace-same"),
+                  )}
                   style={trace ? { animationDelay: `${i * 14}ms` } : undefined}
                 >
                   {ch}

@@ -139,6 +139,10 @@ function TransferView({
   const [inspect, setInspect] = useState<InspectResult | "loading" | "error" | null>(null);
   const outcomeRef = useRef<HTMLDivElement>(null);
 
+  // The parts of the address that differ from your saved contact, shown once you suspect it or decide.
+  const contact = t.context.contact;
+  const toDiff = contact ? diffIndexes(t.to.address, contact.address) : null;
+  const showRisk = !!toDiff && toDiff.size > 0 && (flags.has("to") || decision !== null);
   const unitUsd = t.token === "SOL" ? prices?.prices.solana?.usd ?? null : prices?.prices["usd-coin"]?.usd ?? null;
   const solUsd = prices?.prices.solana?.usd ?? null;
   const valueUsd = unitUsd === null ? null : t.amount * unitUsd;
@@ -205,7 +209,7 @@ function TransferView({
 
             <Row order={1} flagged={flags.has("to")} onFlag={() => toggle("to")} locked={!!decision} label="To">
               <p className="font-medium text-ink-900">{t.to.label ?? "Unnamed address"}</p>
-              <Address value={t.to.address} className="mt-1" />
+              <Address value={t.to.address} highlight={showRisk ? toDiff! : undefined} trace={showRisk} className="mt-1" />
               <p className="mt-1 text-[13px] text-ink-600">{t.to.origin}</p>
             </Row>
             <div className="border-b border-ivory-200 px-5 pb-4 sm:px-6">
@@ -226,7 +230,7 @@ function TransferView({
               </p>
               <p className="tabular text-[14px] text-ink-600">≈ {valueUsd === null ? "…" : money(valueUsd)}</p>
             </Row>
-            <div className="flex animate-rise items-baseline justify-between gap-4 px-5 py-4 [animation-delay:400ms] sm:px-6">
+            <div className="flex animate-rise items-baseline justify-between gap-4 px-5 py-4 [animation-delay:520ms] sm:px-6">
               <span className="text-[14px] text-ink-600">Network fee</span>
               <span className="tabular text-[14px] text-ink-700">
                 {FEE_SOL} SOL{solUsd !== null && <> · {FEE_SOL * solUsd < 0.01 ? `less than ${money(0.01)}` : money(FEE_SOL * solUsd)}</>}
@@ -290,7 +294,7 @@ function Row({
         "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:origin-top before:bg-coral-700 before:transition-[scale] before:duration-300",
         flagged ? "bg-coral-50 before:scale-y-100" : "before:scale-y-0",
       )}
-      style={{ animationDelay: `${100 + order * 75}ms` }}
+      style={{ animationDelay: `${120 + order * 110}ms` }}
     >
       <div className="min-w-0">
         <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-600">{label}</p>
@@ -426,6 +430,7 @@ function Outcome({
             <CheckDraw />
             {decision === "send" ? "Sent safely" : "This one was fine"}
           </Eyebrow>
+          {decision === "send" && <Transit from={`You · ${t.amount} ${t.token}`} to="Mia" tone="sage" />}
           <h2 className="mt-3 text-[32px] leading-tight sm:text-[40px]">
             {decision === "send" ? `${t.amount} ${t.token} went to Mia.` : "Nothing was wrong with this transfer."}
           </h2>
@@ -451,6 +456,7 @@ function Outcome({
         {decision === "send" ? (
           <>
             <Eyebrow className="text-coral-700">What would have happened</Eyebrow>
+            <Transit from={`You · ${t.amount} ${t.token}`} to={RECIPIENT[t.id]?.(deck) ?? "Recipient"} tone="coral" />
             <h2 className="mt-3 text-[30px] leading-tight sm:text-[38px]">
               {lossUsd === null ? lesson.sentTitle(t, "…") : lesson.sentTitle(t, <Count value={lossUsd} from={0} format={money} duration={900} className="tabular text-coral-700" />)}
             </h2>
@@ -469,7 +475,7 @@ function Outcome({
           </>
         )}
 
-        <div className={cx("mt-8 border-t pt-7", decision === "send" ? "border-coral-100" : "border-sage-200")}>
+        <div className={cx("mt-8 border-t pt-7", decision === "send" ? "animate-rise border-coral-100 [animation-delay:1.2s]" : "border-sage-200")}>
           <h3 className="text-[26px] leading-tight">{lesson.ruleTitle}</h3>
           <p className="mt-3 max-w-[60ch] text-ink-700">{lesson.rule(t, deck)}</p>
         </div>
@@ -477,6 +483,32 @@ function Outcome({
         <p className="mt-4 text-[13px] text-ink-600">Practice only. Nothing was sent.</p>
       </Panel>
     </section>
+  );
+}
+
+/** Where a risky transfer would really have gone. */
+const RECIPIENT: Record<string, (deck: SendDeckData) => string> = {
+  amount: () => "Ada, 10× too much",
+  poisoned: () => "A stranger",
+  mint: (deck) => `${deck.mint.symbol}'s token address`,
+};
+
+function Transit({ from, to, tone }: { from: string; to: string; tone: "coral" | "sage" }) {
+  return (
+    <div className="mt-5 flex items-center gap-2" aria-hidden>
+      <span className="tabular shrink-0 rounded-full bg-white/80 px-3 py-1 text-[13px] font-medium text-ink-900 ring-1 ring-ivory-300">{from}</span>
+      <span className="relative h-px min-w-10 flex-1 border-t border-dashed border-ink-400/50">
+        <span className={cx("absolute -top-[7.5px] size-3.5 animate-travel rounded-full", tone === "coral" ? "bg-coral-700" : "bg-forest-700")} />
+      </span>
+      <span
+        className={cx(
+          "shrink-0 animate-land rounded-full px-3 py-1 text-[13px] font-medium",
+          tone === "coral" ? "bg-coral-100 text-coral-700" : "bg-sage-200 text-forest-800",
+        )}
+      >
+        {to}
+      </span>
+    </div>
   );
 }
 
