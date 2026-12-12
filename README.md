@@ -19,7 +19,7 @@ Each mission uses a different kind of interaction, and every one follows the sam
 
 ### 1. Spot the Fake: an investigation
 
-Three real Solana tokens share a name like "WIF". Only one is the real coin. The learner opens evidence (liquidity, pool age, holders, whether more can be minted) and decides. Only one check settles it: **does the address match the one Coingecko lists for that coin?**
+Two or three real Solana tokens share a name like "WIF". Only one is the real coin. The learner opens evidence (liquidity, pool age, holders, whether more can be minted) and decides. Only one check settles it: **does the address match the one Coingecko lists for that coin?**
 
 The other tokens are not invented. They are real look-alikes found with Coingecko's onchain pool search. If the learner picks one, Astute gets a live Jupiter quote for selling it straight back and shows the loss.
 
@@ -28,7 +28,7 @@ The other tokens are not invented. They are real look-alikes found with Coingeck
 
 ### 2. Swap Smart: an experiment
 
-Same swap, two pools. The learner predicts which swap costs more, a widely traded token or a thin but real token trending today, then runs real Jupiter quotes at 1, 10 and 50 SOL. At 1 SOL the costs are about the same. At 50 SOL the thin pool costs several times more, and Astute explains why: the swap is a much bigger share of that pool.
+Same swap, two pools. The learner predicts which swap costs more, a widely traded token or a thin but real token trending today, then runs real Jupiter quotes at 1, 10 and 50 SOL. At 1 SOL the costs are about the same. At 50 SOL the thin pool costs more (how much more depends on the day's pools; the app shows the live figures), and Astute explains why: the swap is a much bigger share of that pool.
 
 ![Swap Smart at 50 SOL](docs/screenshots/04-swap-smart.png)
 
@@ -54,12 +54,12 @@ Coingecko is the source of truth for what a token *is* and what the market looks
 | Endpoint | Used in | What Astute reads |
 |---|---|---|
 | `/simple/price` | Practice wallet, every money figure | SOL and USDC prices in 11 currencies, so losses show in the learner's own currency |
-| `/coins/{id}` | All three missions | `platforms.solana`: the **only** test of whether a token is genuine |
+| `/coins/{id}` | Spot the Fake, Send Safely | `platforms.solana`: the **only** test of whether a token is genuine |
 | `/onchain/search/pools` | Spot the Fake | Real tokens with the same symbol but a different mint (the look-alikes) |
 | `/onchain/networks/solana/tokens/{address}` | Spot the Fake, Swap Smart | Liquidity in money, price, decimals |
 | `/onchain/networks/solana/tokens/{address}/info` | Spot the Fake | Mint and freeze authority, holder count |
 | `/onchain/networks/solana/tokens/{address}/pools` | Spot the Fake | Age of the oldest of a token's busiest pools |
-| `/onchain/networks/solana/trending_pools` | Swap Smart | Today's thin-but-real token: listed on Coingecko, at least 30 days old, $40k–$300k liquidity |
+| `/onchain/networks/solana/trending_pools` | Swap Smart | Today's thin-but-real token: listed on Coingecko, trading against SOL in a pool at least 30 days old holding $40k–$300k |
 | `/onchain/networks/solana/tokens/{address}/top_holders` | Spot the Fake | Holder concentration (beta, at most 40 holders; a supporting signal only) |
 
 **Rules Astute follows with this data:**
@@ -100,7 +100,7 @@ Warm ivory paper, sage and forest green, charcoal text, coral only for warnings.
 
 ## Run it locally
 
-Requirements: Node.js 20 or later and a Coingecko API key with onchain access (Analyst plan or above).
+Requirements: Node.js 20.9 or later and a Coingecko API key with onchain access (Analyst plan or above).
 
 ```bash
 npm install

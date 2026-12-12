@@ -10,7 +10,7 @@ import { useProgress, type MissionId } from "@/lib/progress";
 import { PRACTICE_WALLET, practiceWalletUsd } from "@/lib/wallet";
 
 const MISSIONS: Array<{ id: MissionId; href: string; n: string; title: string; skill: string; line: string; ready: boolean }> = [
-  { id: "spot", href: "/learn/spot-the-fake", n: "01", title: "Spot the Fake", skill: "Token identity", line: "Investigate three tokens with the same name and find the real one.", ready: true },
+  { id: "spot", href: "/learn/spot-the-fake", n: "01", title: "Spot the Fake", skill: "Token identity", line: "Investigate tokens that share a name and find the real one.", ready: true },
   { id: "swap", href: "/learn/swap-smart", n: "02", title: "Swap Smart", skill: "Swap costs", line: "Compare two real swaps and see what thin liquidity costs.", ready: true },
   { id: "send", href: "/learn/send-safely", n: "03", title: "Send Safely", skill: "Transfer checks", line: "Inspect a transfer and catch its mistakes before confirming.", ready: true },
 ];

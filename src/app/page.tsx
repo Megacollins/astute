@@ -31,19 +31,19 @@ const LESSONS = [
   {
     n: "01",
     title: "Spot the Fake",
-    line: "Three tokens called WIF. Only one is real. Learn the one check that settles it.",
+    line: "Tokens that share a name like WIF. Only one is real. Learn the one check that settles it.",
     verb: "Investigate",
   },
   {
     n: "02",
     title: "Swap Smart",
-    line: "Same amount, two pools, very different results. See what thin liquidity costs you.",
+    line: "Same amount, two pools, different costs. See what thin liquidity costs you.",
     verb: "Experiment",
   },
   {
     n: "03",
     title: "Send Safely",
-    line: "A transfer with three hidden mistakes. Catch them before you press confirm.",
+    line: "Four transfers, three hidden mistakes. Catch them before you press confirm.",
     verb: "Decide",
   },
 ];
