@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SkipOpening, useOpening } from "@/components/opening";
 import type { SwapPairResponse } from "@/app/api/swap/pair/route";
 import type { SwapQuoteResponse } from "@/app/api/swap/quote/route";
 import { Count } from "@/components/count";
 import { useMarket } from "@/components/providers";
-import { Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, TokenAvatar, cx } from "@/components/ui";
+import { Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, Spinner, TokenAvatar, cx } from "@/components/ui";
 import { formatDate, formatTokenAmount } from "@/lib/format";
 import { scrollStyle } from "@/lib/motion";
 import { completeMission } from "@/lib/progress";
 import type { SwapToken } from "@/lib/swap/pair";
 
-const AMOUNTS = [1, 10, 50] as const;
+const AMOUNTS = [1, 5, 10, 25, 50] as const;
 type Amount = (typeof AMOUNTS)[number];
 type Prediction = "deep" | "thin" | "same";
 type QuoteState = SwapQuoteResponse | "loading" | "error";
@@ -23,6 +24,8 @@ export function SwapSmart() {
   const [prediction, setPrediction] = useState<Prediction | null>(null);
   const [amount, setAmount] = useState<Amount>(1);
   const [tried, setTried] = useState<Set<Amount>>(new Set([1]));
+  // Every amount picked, latest last: the newest one with real quotes is what's shown.
+  const [selected, setSelected] = useState<Amount[]>([1]);
   const [quotes, setQuotes] = useState<Record<string, QuoteState>>({});
   const [done, setDone] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -50,9 +53,21 @@ export function SwapSmart() {
       fetch(`/api/swap/quote?mint=${t.address}&sol=${a}`)
         .then((r) => (r.ok ? r.json() : Promise.reject()))
         .then((j: SwapQuoteResponse) => setQuotes((q) => ({ ...q, [k]: j })))
-        .catch(() => setQuotes((q) => ({ ...q, [k]: "error" })));
+        .catch(() => {
+          // Let the learner try this amount again later.
+          requested.current.delete(k);
+          setQuotes((q) => ({ ...q, [k]: "error" }));
+        });
     }
   };
+
+  // Quotes are requested once the amount settles, so sliding across doesn't flood the quote service.
+  useEffect(() => {
+    if (!prediction) return;
+    const id = window.setTimeout(() => load(amount), 450);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load only reads the current pair
+  }, [amount, prediction]);
 
   if (error)
     return (
@@ -103,8 +118,14 @@ export function SwapSmart() {
     return { out, min, paidUsd, worthUsd: paidUsd * (out / fair), minUsd: paidUsd * Math.min(1, min / fair), lostUsd: paidUsd * lostFrac, impact: q.priceImpactPct, quote: q };
   };
 
-  const deepCost = cost(pair.deep, amount);
-  const thinCost = cost(pair.thin, amount);
+  // Never animate toward a number that doesn't exist yet: keep the last real quotes on screen.
+  const ready = (a: Amount) => !!cost(pair.deep, a) && !!cost(pair.thin, a);
+  const shown = [...selected].reverse().find(ready) ?? null;
+  const view: Amount = shown ?? amount;
+  const failed = [pair.deep, pair.thin].some((t) => quotes[`${t.address}:${amount}`] === "error");
+  const refreshing = prediction !== null && shown !== null && shown !== amount;
+  const deepCost = cost(pair.deep, view);
+  const thinCost = cost(pair.thin, view);
   const bothReady = deepCost && thinCost;
   const worst = bothReady ? Math.max(deepCost.lostUsd, thinCost.lostUsd) : null;
   // The prediction is about the first experiment: 1 SOL.
@@ -126,91 +147,103 @@ export function SwapSmart() {
 
   return (
     <div className="pt-8 sm:pt-12">
-      <Eyebrow>Swap Smart · An experiment</Eyebrow>
-      <h1 className="mt-4 max-w-[20ch] animate-rise text-[36px] leading-[1.08] sm:text-[48px]">Same swap, two pools. Which one costs you more?</h1>
-      <p className="mt-4 max-w-[58ch] animate-rise text-[18px] text-ink-700 [animation-delay:60ms]">
-        You&apos;re swapping <b className="font-medium text-ink-900">1 SOL</b>
-        {solUsd !== null && <> (about {money(solUsd)})</>} from your practice wallet. You could buy either of these real tokens.
-        The difference is how much money sits in their trading pools.
-      </p>
+      <Situation
+        lines={[
+          <>You want to swap 1 SOL{solUsd !== null && <>, about {money(solUsd)},</>} into a token.</>,
+          <>Two real tokens are on offer. Each trades in its own pools.</>,
+          <>
+            {pair.deep.symbol}&apos;s pools hold {money(pair.deep.liquidityUsd)}. {pair.thin.symbol}&apos;s hold {money(pair.thin.liquidityUsd)}.
+          </>,
+        ]}
+      >
+        <h1 className="mt-8 max-w-[20ch] animate-rise text-[36px] leading-[1.08] sm:text-[48px]">Same swap, two pools. Which one costs you more?</h1>
 
-      {/* The two pools */}
-      <section className="mt-10 grid animate-rise gap-4 [animation-delay:120ms] sm:grid-cols-2" aria-label="Two tokens">
-        <PoolCard t={pair.deep} other={pair.thin} tag="A widely traded token" />
-        <PoolCard t={pair.thin} other={pair.deep} tag="A smaller token, trending today" />
-      </section>
-      <p className="mt-3 animate-fade text-[13px] text-ink-600 [animation-delay:300ms]">Both gauges are drawn to the same scale.</p>
-      <Attribution className="mt-1" onchain asOf={pair.asOf} snapshot={pair.source === "snapshot"} />
-
-      {/* Predict */}
-      {!prediction && (
-        <section className="mt-12 animate-rise">
-          <h2 className="text-[28px] leading-tight">Before we ask for real quotes: which swap do you think costs more?</h2>
-          <p className="mt-2 text-ink-700">“Cost” is the value your own trade pushes away: how much less you get than a tiny swap would at that moment.</p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <Button variant="secondary" size="lg" onClick={() => predict("deep")}>
-              Buying {pair.deep.symbol}
-            </Button>
-            <Button variant="secondary" size="lg" onClick={() => predict("thin")}>
-              Buying {pair.thin.symbol}
-            </Button>
-            <Button variant="secondary" size="lg" onClick={() => predict("same")}>
-              About the same
-            </Button>
-          </div>
+        {/* The two pools */}
+        <section className="mt-10 grid animate-rise gap-4 [animation-delay:120ms] sm:grid-cols-2" aria-label="Two tokens">
+          <PoolCard t={pair.deep} other={pair.thin} tag="A widely traded token" />
+          <PoolCard t={pair.thin} other={pair.deep} tag="A smaller token, trending today" />
         </section>
-      )}
+        <p className="mt-3 animate-fade text-[13px] text-ink-600 [animation-delay:300ms]">Both gauges are drawn to the same scale.</p>
+        <Attribution className="mt-1" onchain asOf={pair.asOf} snapshot={pair.source === "snapshot"} />
 
-      {/* Results */}
+        {/* Predict */}
+        {!prediction && (
+          <section className="mt-12 animate-rise [animation-delay:200ms]">
+            <h2 className="text-[28px] leading-tight">Before we ask for real quotes: which swap do you think costs more?</h2>
+            <p className="mt-2 text-ink-700">“Cost” is the value your own trade pushes away: how much less you get than a tiny swap would at that moment.</p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              <Button variant="secondary" size="lg" onClick={() => predict("deep")}>
+                Buying {pair.deep.symbol}
+              </Button>
+              <Button variant="secondary" size="lg" onClick={() => predict("thin")}>
+                Buying {pair.thin.symbol}
+              </Button>
+              <Button variant="secondary" size="lg" onClick={() => predict("same")}>
+                About the same
+              </Button>
+            </div>
+          </section>
+        )}
+      </Situation>
+
+      {/* The experiment */}
       <div ref={resultRef} className="scroll-mt-24">
         {prediction && (
           <section className="mt-12 animate-rise">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-ink-600">Real quotes from Jupiter</p>
-                <h2 className="mt-1 text-[30px] leading-tight">
-                  Swapping <Count value={amount} format={wholeSol} className="tabular" /> SOL
-                  {solUsd !== null && (
-                    <>
-                      {" "}
-                      (<Count value={amount * solUsd} format={money} className="tabular" />)
-                    </>
-                  )}
-                </h2>
-              </div>
-              <AmountPicker
-                value={amount}
-                onChange={(a) => {
-                  setAmount(a);
-                  setTried((s) => new Set(s).add(a));
-                  load(a);
-                }}
-              />
+            <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-ink-600">Real quotes from Jupiter</p>
+            <h2 className="mt-1 text-[30px] leading-tight">
+              Swapping <Count value={amount} format={wholeSol} className="tabular" /> SOL
+              {solUsd !== null && (
+                <>
+                  {" "}
+                  (<Count value={amount * solUsd} format={money} className="tabular" />)
+                </>
+              )}
+            </h2>
+            <AmountPicker
+              value={amount}
+              onChange={(a) => {
+                setAmount(a);
+                setTried((s) => new Set(s).add(a));
+                setSelected((s) => [...s.filter((x) => x !== a), a]);
+              }}
+            />
+            <div className="mt-2 min-h-6 text-[14px] text-ink-600" aria-live="polite">
+              {refreshing && failed ? (
+                <p>
+                  Jupiter couldn&apos;t quote {amount} SOL just now, so we won&apos;t guess. Still showing {shown} SOL.
+                </p>
+              ) : refreshing ? (
+                <p className="flex items-center gap-2">
+                  <Spinner className="text-forest-700" /> Getting real quotes for {amount} SOL. Still showing {shown} SOL.
+                </p>
+              ) : (
+                amount > 2 && <p>More than your practice wallet holds. Imagine it&apos;s your real savings.</p>
+              )}
             </div>
-            {amount > 2 && (
-              <p className="mt-2 text-[14px] text-ink-600">More than your practice wallet holds. Imagine it&apos;s your real savings.</p>
-            )}
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <QuoteCard t={pair.deep} c={deepCost} state={quotes[`${pair.deep.address}:${amount}`]} amount={amount} worst={worst} />
-              <QuoteCard t={pair.thin} c={thinCost} state={quotes[`${pair.thin.address}:${amount}`]} amount={amount} worst={worst} />
+            {bothReady && <Experiment pair={pair} deep={deepCost} thin={thinCost} sol={view} />}
+
+            <div className={cx("mt-6 grid gap-4 transition-opacity duration-300 sm:grid-cols-2", refreshing && "opacity-70")}>
+              <QuoteCard t={pair.deep} c={deepCost} state={quotes[`${pair.deep.address}:${view}`]} amount={view} worst={worst} />
+              <QuoteCard t={pair.thin} c={thinCost} state={quotes[`${pair.thin.address}:${view}`]} amount={view} worst={worst} />
             </div>
 
-            {bothReady && amount === 1 && (
+            {bothReady && view === 1 && (
               <PredictionFeedback prediction={prediction} actual={actual!} deep={pair.deep} thin={pair.thin} deepCost={deepCost} thinCost={thinCost} />
             )}
 
-            {bothReady && amount === 1 && tried.size === 1 && (
+            {bothReady && view === 1 && tried.size === 1 && (
               <p className="mt-6 text-[17px] text-ink-700">
-                Now push it. Tap <b className="font-medium text-ink-900">10 SOL</b> or <b className="font-medium text-ink-900">50 SOL</b> above and watch what
-                happens to each pool.
+                Now push it. Slide the amount up, or tap <b className="font-medium text-ink-900">10 SOL</b> or <b className="font-medium text-ink-900">50 SOL</b>, and watch
+                what happens to each pool.
               </p>
             )}
 
-            {bothReady && amount > 1 && (
-              <Panel key={amount} tone={thinCost.lostUsd > thinCost.paidUsd * 0.02 ? "coral" : "sage"} className="mt-8 animate-rise p-6 sm:p-8">
+            {bothReady && view > 1 && (
+              <Panel key={view} tone={thinCost.lostUsd > thinCost.paidUsd * 0.02 ? "coral" : "sage"} className="mt-8 animate-rise p-6 sm:p-8">
                 <p className="text-[19px] text-ink-900">
-                  At {amount} SOL, the {pair.thin.symbol} swap costs you <b className="tabular text-coral-700">{money(thinCost.lostUsd)}</b>. The same money
+                  At {view} SOL, the {pair.thin.symbol} swap costs you <b className="tabular text-coral-700">{money(thinCost.lostUsd)}</b>. The same money
                   into {pair.deep.symbol} costs <b className="tabular">{money(deepCost.lostUsd)}</b>.
                 </p>
                 <p className="mt-2 text-ink-700">
@@ -310,23 +343,110 @@ function PoolCard({ t, other, tag }: { t: SwapToken; other: SwapToken; tag: stri
   );
 }
 
-function AmountPicker({ value, onChange }: { value: Amount; onChange: (a: Amount) => void }) {
+/** The setup, a line at a time, then the experiment. One tap skips it. */
+function Situation({ lines, children }: { lines: React.ReactNode[]; children: React.ReactNode }) {
+  const step = 750;
+  const { phase, done, skip } = useOpening([...lines.map((_, i) => 250 + i * step), 250 + lines.length * step + 250]);
   return (
-    <div role="radiogroup" aria-label="Amount to swap" className="inline-flex rounded-full bg-ivory-100 p-1 ring-1 ring-inset ring-ivory-200">
-      {AMOUNTS.map((a) => (
-        <button
-          key={a}
-          role="radio"
-          aria-checked={value === a}
-          onClick={() => onChange(a)}
-          className={cx(
-            "min-h-11 rounded-full px-5 text-[15px] font-medium transition-[background-color,color,scale] duration-200 active:scale-[0.97]",
-            value === a ? "bg-forest-700 text-ivory-50" : "text-ink-700 hover:text-forest-700",
-          )}
-        >
-          {a} SOL
-        </button>
-      ))}
+    <>
+      <div className="flex min-h-11 items-center justify-between gap-4">
+        <Eyebrow>Swap Smart · An experiment</Eyebrow>
+        {!done && <SkipOpening onSkip={skip} />}
+      </div>
+      <div className="mt-5 grid max-w-[46ch] gap-1.5 font-serif text-[22px] leading-snug text-ink-800 sm:text-[24px]">
+        {lines.map((l, i) => (
+          <p key={i} className={cx(phase > i ? "animate-rise" : "invisible")}>
+            {l}
+          </p>
+        ))}
+      </div>
+      {done && children}
+    </>
+  );
+}
+
+/** Your swap against each pool, side by side, and the difference in money. */
+function Experiment({ pair, deep, thin, sol }: { pair: SwapPairResponse; deep: Cost; thin: Cost; sol: Amount }) {
+  const { money } = useMarket();
+  const diff = thin.lostUsd - deep.lostUsd;
+  const pricier = diff >= 0 ? pair.thin : pair.deep;
+  const cheaper = diff >= 0 ? pair.deep : pair.thin;
+  // One fixed scale for both bars: full width is the largest share this experiment can reach
+  // (the top amount in the smaller pool), so the bars grow as you raise the amount.
+  const fullShare = (deep.paidUsd / sol) * AMOUNTS[AMOUNTS.length - 1] / Math.min(pair.deep.liquidityUsd, pair.thin.liquidityUsd);
+  const rows: Array<[SwapToken, Cost]> = [
+    [pair.deep, deep],
+    [pair.thin, thin],
+  ];
+  return (
+    <Panel className="mt-5 p-5 sm:p-6">
+      <p className="text-[13px] text-ink-600">Your {sol} SOL as a share of each token&apos;s pools</p>
+      <ul className="mt-3 grid gap-4">
+        {rows.map(([t, c]) => {
+          const share = c.paidUsd / t.liquidityUsd;
+          const heavy = c.lostUsd > c.paidUsd * 0.02;
+          return (
+            <li key={t.address}>
+              <div className="flex items-center justify-between gap-3 text-[14px]">
+                <span className="flex min-w-0 items-center gap-2">
+                  <TokenAvatar src={t.imageUrl} symbol={t.symbol} size={22} />
+                  <span className="truncate font-medium text-ink-900">{t.symbol}</span>
+                </span>
+                <span className="tabular shrink-0 text-ink-700">
+                  {pct(share)} of its pools · costs {pct(c.lostUsd / c.paidUsd)}
+                </span>
+              </div>
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ivory-200" aria-hidden>
+                <div
+                  className={cx("h-full rounded-full transition-[width,background-color] duration-500 ease-[var(--ease-calm)]", heavy ? "bg-coral-700" : "bg-sage-600")}
+                  style={{ width: `${Math.max(0.8, Math.min(100, (share / fullShare) * 100))}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-[12px] text-ink-600">Both bars share one scale: full width is {AMOUNTS[AMOUNTS.length - 1]} SOL in the smaller pool.</p>
+      <p className="mt-4 border-t border-ivory-200 pt-4 text-[17px] text-ink-900">
+        At {sol} SOL, {pricier.symbol} costs{" "}
+        <Count value={Math.abs(diff)} from={0} remember="swap-diff" format={money} duration={800} className="tabular font-serif text-[26px] text-coral-700" /> more than{" "}
+        {cheaper.symbol}.
+      </p>
+    </Panel>
+  );
+}
+
+function AmountPicker({ value, onChange }: { value: Amount; onChange: (a: Amount) => void }) {
+  const i = AMOUNTS.indexOf(value);
+  return (
+    <div className="mt-4">
+      <input
+        type="range"
+        min={0}
+        max={AMOUNTS.length - 1}
+        step={1}
+        value={i}
+        onChange={(e) => onChange(AMOUNTS[Number(e.target.value)])}
+        aria-label="Amount to swap"
+        aria-valuetext={`${value} SOL`}
+        className="h-11 w-full cursor-pointer accent-forest-700"
+      />
+      <div role="radiogroup" aria-label="Amount to swap" className="grid grid-cols-5 gap-1 rounded-full bg-ivory-100 p-1 ring-1 ring-inset ring-ivory-200">
+        {AMOUNTS.map((a) => (
+          <button
+            key={a}
+            role="radio"
+            aria-checked={value === a}
+            onClick={() => onChange(a)}
+            className={cx(
+              "min-h-11 rounded-full px-1 text-[14px] font-medium transition-[background-color,color,scale] duration-200 active:scale-[0.97] sm:text-[15px]",
+              value === a ? "bg-forest-700 text-ivory-50" : "text-ink-700 hover:text-forest-700",
+            )}
+          >
+            {a} SOL
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

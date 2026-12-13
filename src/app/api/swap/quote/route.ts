@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
   const mint = q.get("mint") ?? "";
   const sol = Number(q.get("sol"));
   if (!isBase58Address(mint)) return Response.json({ error: "Invalid mint" }, { status: 400 });
-  if (![1, 10, 50].includes(sol)) return Response.json({ error: "Amount must be 1, 10 or 50 SOL" }, { status: 400 });
+  if (![1, 5, 10, 25, 50].includes(sol)) return Response.json({ error: "Amount must be 1, 5, 10, 25 or 50 SOL" }, { status: 400 });
 
   try {
     const r = (await getQuote(MINTS.SOL, mint, String(sol * 1e9), SLIPPAGE_BPS)).value;

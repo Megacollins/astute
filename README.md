@@ -28,7 +28,7 @@ The other tokens are not invented. They are real look-alikes found with Coingeck
 
 ### 2. Swap Smart: an experiment
 
-Same swap, two pools. The learner predicts which swap costs more, a widely traded token or a thin but real token trending today, then runs real Jupiter quotes at 1, 10 and 50 SOL. At 1 SOL the costs are about the same. At 50 SOL the thin pool costs more (how much more depends on the day's pools; the app shows the live figures), and Astute explains why: the swap is a much bigger share of that pool.
+Same swap, two pools. The learner predicts which swap costs more, a widely traded token or a thin but real token trending today, then slides the amount from 1 to 50 SOL and watches real Jupiter quotes for both pools update side by side. At 1 SOL the costs are about the same. At 50 SOL the thin pool costs more (how much more depends on the day's pools; the app shows the live figures), and Astute explains why: the swap is a much bigger share of that pool.
 
 ![Swap Smart at 50 SOL](docs/screenshots/04-swap-smart.png)
 
