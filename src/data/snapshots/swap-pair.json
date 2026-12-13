@@ -5,8 +5,8 @@
     "symbol": "WIF",
     "imageUrl": "https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428",
     "decimals": 6,
-    "priceUsd": 0.1180335964,
-    "liquidityUsd": 2380305.04415017,
+    "priceUsd": 0.1130379077,
+    "liquidityUsd": 2301555.1662005517,
     "topPool": {
       "name": "$WIF / SOL",
       "createdAt": "2023-11-20T20:10:04Z"
@@ -14,18 +14,18 @@
     "coingeckoCoinId": "dogwifcoin"
   },
   "thin": {
-    "address": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
-    "name": "パンチ",
-    "symbol": "Punch",
-    "imageUrl": "https://coin-images.coingecko.com/coins/images/102171922/large/resized-custom_%281%29.jpg?1770780738",
+    "address": "5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump",
+    "name": "AgenC",
+    "symbol": "AgenC",
+    "imageUrl": "https://coin-images.coingecko.com/coins/images/102172181/large/k7l6bhoes1whvey0xxraa9hyyxg3.?1772069604",
     "decimals": 6,
-    "priceUsd": 0.0005039406385,
-    "liquidityUsd": 174697.3337287216,
+    "priceUsd": 0.001686738134,
+    "liquidityUsd": 92336.44990732349,
     "topPool": {
-      "name": "Punch / SOL",
-      "createdAt": "2026-02-05T09:01:05Z"
+      "name": "AgenC / SOL",
+      "createdAt": "2026-05-01T00:05:27Z"
     },
-    "coingeckoCoinId": "punch-2"
+    "coingeckoCoinId": "agenc"
   },
-  "asOf": "2026-12-10T13:10:27.987Z"
+  "asOf": "2026-12-13T14:41:55.599Z"
 }

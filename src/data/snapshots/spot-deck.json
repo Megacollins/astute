@@ -16,30 +16,9 @@
       "official": {
         "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
         "imageUrl": "https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428",
-        "priceUsd": 0.118248
+        "priceUsd": 0.113382
       },
       "tokens": [
-        {
-          "address": "HSwBnbLRMeyxfYGwjwLegCYViHGjSDzkt3oZ4MhYpump",
-          "genuine": false,
-          "name": "catwifhat",
-          "symbol": "WIF",
-          "imageUrl": "https://assets.geckoterminal.com/v1th0v6spsnpklhv0t4rg1puch49",
-          "decimals": 6,
-          "coingeckoCoinId": null,
-          "liquidityUsd": 1475.570514079669,
-          "volume24hUsd": 68054.8702026018,
-          "oldestPoolCreatedAt": "2026-12-10T10:15:26Z",
-          "topPool": {
-            "name": "WIF / SOL",
-            "dex": "pump fun"
-          },
-          "holdersCount": null,
-          "top10Pct": null,
-          "mintAuthority": "no",
-          "freezeAuthority": "no",
-          "label": "Token A"
-        },
         {
           "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
           "genuine": true,
@@ -48,42 +27,63 @@
           "imageUrl": "https://coin-images.coingecko.com/coins/images/33566/large/dogwifhat.jpg?1702499428",
           "decimals": 6,
           "coingeckoCoinId": "dogwifcoin",
-          "liquidityUsd": 2380305.04415017,
-          "volume24hUsd": 551371.357095631,
+          "liquidityUsd": 2301555.1662005517,
+          "volume24hUsd": 170718.749284711,
           "oldestPoolCreatedAt": "2023-11-20T20:10:04Z",
           "topPool": {
             "name": "$WIF / SOL",
             "dex": "raydium"
           },
-          "holdersCount": 264951,
-          "top10Pct": 44.8983,
+          "holdersCount": 264919,
+          "top10Pct": 44.8306,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token A"
+        },
+        {
+          "address": "B3QgTaZkkDV3j2rZ5RbEyCMryy5ybC7nQSdxB92UxxJ4",
+          "genuine": false,
+          "name": "dogwifhat",
+          "symbol": "WIF",
+          "imageUrl": "https://assets.geckoterminal.com/4sb0w5e94versp3984lp1vgilv67",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 1285.9411445046242,
+          "volume24hUsd": 965.7390426861,
+          "oldestPoolCreatedAt": "2026-12-13T08:31:03Z",
+          "topPool": {
+            "name": "WIF / SOL",
+            "dex": "pump fun"
+          },
+          "holdersCount": 2,
+          "top10Pct": 100,
           "mintAuthority": "no",
           "freezeAuthority": "no",
           "label": "Token B"
         },
         {
-          "address": "21AErpiB8uSb94oQKRcwuHqyHF93njAxBSbdUrpupump",
+          "address": "6rUvgWnc1T1qYiiqMxtosxrjtRdmzNDo5K3N7jdNETCH",
           "genuine": false,
-          "name": "Dog wif hat",
-          "symbol": "Wif",
-          "imageUrl": "https://coin-images.coingecko.com/coins/images/38567/large/2024-06-07_16.20.09.jpg?1718007546",
+          "name": "Dog Wif Hat",
+          "symbol": "WIF",
+          "imageUrl": "https://assets.geckoterminal.com/iwtysyv8nxxcexgzgn9nt406lsgf",
           "decimals": 6,
-          "coingeckoCoinId": "wif-secondchance",
-          "liquidityUsd": 10417.41242074363,
-          "volume24hUsd": 79.2215233578,
-          "oldestPoolCreatedAt": "2024-06-02T16:23:34Z",
+          "coingeckoCoinId": null,
+          "liquidityUsd": 2459.4585326330593,
+          "volume24hUsd": 831.8228151751,
+          "oldestPoolCreatedAt": "2026-12-13T14:24:03Z",
           "topPool": {
-            "name": "Wif / SOL",
-            "dex": "raydium"
+            "name": "WIF / WBTC",
+            "dex": "pump fun"
           },
-          "holdersCount": 2938,
-          "top10Pct": 63.4922,
-          "mintAuthority": "no",
-          "freezeAuthority": "no",
+          "holdersCount": null,
+          "top10Pct": null,
+          "mintAuthority": null,
+          "freezeAuthority": null,
           "label": "Token C"
         }
       ],
-      "asOf": "2026-12-10T13:17:33.670Z"
+      "asOf": "2026-12-13T14:40:53.490Z"
     },
     {
       "coinId": "bonk",
@@ -105,27 +105,6 @@
       },
       "tokens": [
         {
-          "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-          "genuine": true,
-          "name": "Bonk",
-          "symbol": "Bonk",
-          "imageUrl": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
-          "decimals": 5,
-          "coingeckoCoinId": "bonk",
-          "liquidityUsd": 1313377.9664550188,
-          "volume24hUsd": 480181.370263893,
-          "oldestPoolCreatedAt": "2023-01-05T08:16:55Z",
-          "topPool": {
-            "name": "Bonk / USDC",
-            "dex": "meteora"
-          },
-          "holdersCount": 1015419,
-          "top10Pct": 40.9598,
-          "mintAuthority": "no",
-          "freezeAuthority": "no",
-          "label": "Token A"
-        },
-        {
           "address": "BonkUg9t46HnxF4erZzmnB4Ae6oEcDS4V66zqUoUhwWY",
           "genuine": false,
           "name": "Bonk",
@@ -133,42 +112,127 @@
           "imageUrl": "https://assets.geckoterminal.com/gjek258d7z54n3ogiel2rrisb3d5",
           "decimals": 6,
           "coingeckoCoinId": null,
-          "liquidityUsd": 16.58632530289477,
-          "volume24hUsd": 0.312642538,
+          "liquidityUsd": 20.60208491575018,
+          "volume24hUsd": 1.5791103017,
           "oldestPoolCreatedAt": "2026-03-13T11:43:15Z",
           "topPool": {
             "name": "Bonk / USDC",
             "dex": "raydium clmm"
           },
-          "holdersCount": 84,
-          "top10Pct": 99.9957,
+          "holdersCount": 85,
+          "top10Pct": 99.9959,
           "mintAuthority": null,
           "freezeAuthority": null,
+          "label": "Token A"
+        },
+        {
+          "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+          "genuine": true,
+          "name": "Bonk",
+          "symbol": "Bonk",
+          "imageUrl": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587",
+          "decimals": 5,
+          "coingeckoCoinId": "bonk",
+          "liquidityUsd": 1259395.6050506365,
+          "volume24hUsd": 138325.922877928,
+          "oldestPoolCreatedAt": "2023-01-05T08:16:55Z",
+          "topPool": {
+            "name": "Bonk / SOL",
+            "dex": "orca"
+          },
+          "holdersCount": 1015302,
+          "top10Pct": 40.3601,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
           "label": "Token B"
         },
         {
-          "address": "58ARHkb3EqvB6hdNcNyG1USptknhyL47bjGmiHjMbonk",
+          "address": "ikkkPeHpU6mrZMcVm5jnB6gX3cgz5uwMJxD8nLT8ya2",
           "genuine": false,
           "name": "bonkcoin",
           "symbol": "bonk",
-          "imageUrl": "https://assets.geckoterminal.com/3eynbaw6sciky7uk6bpbgqnc1twu",
+          "imageUrl": "https://assets.geckoterminal.com/2jkwo3sjgf2h6xu6wq8l6k0pxf5u",
           "decimals": 6,
           "coingeckoCoinId": null,
-          "liquidityUsd": 2622.92011554067,
-          "volume24hUsd": 134.8441013145,
-          "oldestPoolCreatedAt": "2026-12-09T17:05:41Z",
+          "liquidityUsd": 1707.2671590442214,
+          "volume24hUsd": 0.7191616883,
+          "oldestPoolCreatedAt": "2026-12-09T17:00:10Z",
           "topPool": {
-            "name": "bonk / SOL",
+            "name": "bonk / Bonk",
             "dex": "letsbonk fun"
           },
-          "holdersCount": 1,
+          "holdersCount": 10,
           "top10Pct": 100,
-          "mintAuthority": "no",
-          "freezeAuthority": "no",
+          "mintAuthority": null,
+          "freezeAuthority": null,
           "label": "Token C"
         }
       ],
-      "asOf": "2026-12-10T13:17:37.893Z"
+      "asOf": "2026-12-13T14:40:58.438Z"
+    },
+    {
+      "coinId": "usd-coin",
+      "symbol": "USDC",
+      "coinName": "USDC",
+      "scenario": {
+        "from": "Someone buying your old phone",
+        "message": "I've sent you 150 USDC. Check your wallet, it's there. Please post the phone today.",
+        "ask": "Your wallet could show two different tokens called USDC. Only one is the real USD Coin. Which one?",
+        "consequence": {
+          "kind": "receive",
+          "tokens": 150
+        }
+      },
+      "official": {
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "imageUrl": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+        "priceUsd": 0.99988
+      },
+      "tokens": [
+        {
+          "address": "5vJmAfBjsS6wEHcgQGNm69P3fbyPmUU1dVfE5j1rraVZ",
+          "genuine": false,
+          "name": "USD Coin",
+          "symbol": "USDC",
+          "imageUrl": "https://assets.geckoterminal.com/fqhv3mlv66o3dw1nrsmnr4ts5dfb",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 103.74457006822576,
+          "volume24hUsd": 103844.619478882,
+          "oldestPoolCreatedAt": "2026-03-29T11:32:43Z",
+          "topPool": {
+            "name": "USDC / USDC",
+            "dex": "raydium clmm"
+          },
+          "holdersCount": 20,
+          "top10Pct": 99.9961,
+          "mintAuthority": null,
+          "freezeAuthority": null,
+          "label": "Token A"
+        },
+        {
+          "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "genuine": true,
+          "name": "USD Coin",
+          "symbol": "USDC",
+          "imageUrl": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+          "decimals": 6,
+          "coingeckoCoinId": "usd-coin",
+          "liquidityUsd": 294887822.1719133,
+          "volume24hUsd": 307901922.810059,
+          "oldestPoolCreatedAt": "2026-05-01T00:00:06Z",
+          "topPool": {
+            "name": "Stellar / USDC",
+            "dex": "raydium clmm"
+          },
+          "holdersCount": 9686559,
+          "top10Pct": 42.4133,
+          "mintAuthority": "yes",
+          "freezeAuthority": "yes",
+          "label": "Token B"
+        }
+      ],
+      "asOf": "2026-12-13T14:41:06.605Z"
     },
     {
       "coinId": "popcat",
@@ -186,50 +250,29 @@
       "official": {
         "address": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
         "imageUrl": "https://coin-images.coingecko.com/coins/images/33760/large/image.jpg?1702964227",
-        "priceUsd": 0.02444185
+        "priceUsd": 0.02421316
       },
       "tokens": [
         {
-          "address": "7gbuPaHWAQ5mcr6DYwVJ8D4RmTaMxQ42zoKgTFUQBAGS",
+          "address": "EeELbnpvegsHBLs22aBQfTY1DCtWy6H9CdtGpmD6pump",
           "genuine": false,
-          "name": "POPCAT",
+          "name": "Popcat",
           "symbol": "POPCAT",
-          "imageUrl": "https://assets.geckoterminal.com/ytr7z3i40fv27ertykkj2cv0j3lu",
-          "decimals": 9,
+          "imageUrl": "https://assets.geckoterminal.com/p23r72etlojwmb886fjtyc6hjsl8",
+          "decimals": 6,
           "coingeckoCoinId": null,
-          "liquidityUsd": 12707.650419581456,
-          "volume24hUsd": 43.4923413168,
-          "oldestPoolCreatedAt": "2026-12-07T07:07:23Z",
+          "liquidityUsd": 1276.0358665572187,
+          "volume24hUsd": 746.7520695132,
+          "oldestPoolCreatedAt": "2026-12-12T17:42:47Z",
           "topPool": {
             "name": "POPCAT / SOL",
-            "dex": "bags fm"
+            "dex": "pump fun"
           },
-          "holdersCount": 10,
+          "holdersCount": 1,
           "top10Pct": 100,
           "mintAuthority": "no",
           "freezeAuthority": "no",
           "label": "Token A"
-        },
-        {
-          "address": "6RLhPtPZGED9sdiwCKzhug6rej2tsL69rcPh4JHKK7cY",
-          "genuine": false,
-          "name": "POPCAT",
-          "symbol": "POPCAT",
-          "imageUrl": "https://assets.geckoterminal.com/247ti9gakbck4j91c4svuj0u0nmr",
-          "decimals": 6,
-          "coingeckoCoinId": null,
-          "liquidityUsd": 0.5996885016473775,
-          "volume24hUsd": 36.0410408089,
-          "oldestPoolCreatedAt": "2026-05-25T09:43:13Z",
-          "topPool": {
-            "name": "POPCAT / USDC",
-            "dex": "orca"
-          },
-          "holdersCount": 267,
-          "top10Pct": 99.9985,
-          "mintAuthority": null,
-          "freezeAuthority": null,
-          "label": "Token B"
         },
         {
           "address": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
@@ -239,23 +282,485 @@
           "imageUrl": "https://coin-images.coingecko.com/coins/images/33760/large/image.jpg?1702964227",
           "decimals": 9,
           "coingeckoCoinId": "popcat",
-          "liquidityUsd": 4112675.432559992,
-          "volume24hUsd": 139355.307023506,
+          "liquidityUsd": 4086247.223203289,
+          "volume24hUsd": 84160.1749371598,
           "oldestPoolCreatedAt": "2023-12-12T22:00:11Z",
           "topPool": {
             "name": "POPCAT / SOL",
             "dex": "raydium"
           },
-          "holdersCount": 137141,
-          "top10Pct": 41.6559,
+          "holdersCount": 137090,
+          "top10Pct": 42.4267,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token B"
+        },
+        {
+          "address": "6RLhPtPZGED9sdiwCKzhug6rej2tsL69rcPh4JHKK7cY",
+          "genuine": false,
+          "name": "POPCAT",
+          "symbol": "POPCAT",
+          "imageUrl": "https://assets.geckoterminal.com/247ti9gakbck4j91c4svuj0u0nmr",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 0.6361096659726043,
+          "volume24hUsd": 286.4963186527,
+          "oldestPoolCreatedAt": "2026-05-25T09:43:13Z",
+          "topPool": {
+            "name": "POPCAT / USDC",
+            "dex": "orca"
+          },
+          "holdersCount": 394,
+          "top10Pct": 99.998,
+          "mintAuthority": null,
+          "freezeAuthority": null,
+          "label": "Token C"
+        }
+      ],
+      "asOf": "2026-12-13T14:41:12.091Z"
+    },
+    {
+      "coinId": "pudgy-penguins",
+      "symbol": "PENGU",
+      "coinName": "Pudgy Penguins",
+      "scenario": {
+        "from": "A friend",
+        "message": "Everyone is buying PENGU. Just search it and buy, it takes a minute.",
+        "ask": "Three tokens are called PENGU. Which one is Pudgy Penguins?",
+        "consequence": {
+          "kind": "buy",
+          "usd": 50
+        }
+      },
+      "official": {
+        "address": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+        "imageUrl": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
+        "priceUsd": 0.00322476
+      },
+      "tokens": [
+        {
+          "address": "A5W4NE1AGMmxmRDXVdpQyqQdX3dUL73UqNszDzB7pUX7",
+          "genuine": false,
+          "name": "penguwifhat",
+          "symbol": "pengu",
+          "imageUrl": "https://assets.geckoterminal.com/ntfq7blxketyllda5zwvzpnpprso",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 1312.1228074528888,
+          "volume24hUsd": 2525.3054587372,
+          "oldestPoolCreatedAt": "2026-12-12T21:58:24Z",
+          "topPool": {
+            "name": "pengu / SOL",
+            "dex": "pump fun"
+          },
+          "holdersCount": 1,
+          "top10Pct": 100,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token A"
+        },
+        {
+          "address": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+          "genuine": true,
+          "name": "Pudgy Penguins",
+          "symbol": "PENGU",
+          "imageUrl": "https://coin-images.coingecko.com/coins/images/52622/large/PUDGY_PENGUINS_PENGU_PFP.png?1733809110",
+          "decimals": 6,
+          "coingeckoCoinId": "pudgy-penguins",
+          "liquidityUsd": 2185849.5656824037,
+          "volume24hUsd": 491711.944931811,
+          "oldestPoolCreatedAt": "2024-12-16T13:38:00Z",
+          "topPool": {
+            "name": "PENGU / SOL",
+            "dex": "orca"
+          },
+          "holdersCount": 562115,
+          "top10Pct": 42.8961,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token B"
+        },
+        {
+          "address": "9d24jNVbvHQH3pCB1ZzxRjpFuVV4j1MMJDU3SPxQpump",
+          "genuine": false,
+          "name": "Pudgy Penguins",
+          "symbol": "PENGU",
+          "imageUrl": "https://assets.geckoterminal.com/944zv58krnonbsbw9yx8t6un9jfg",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 9432.43616377791,
+          "volume24hUsd": 2.5790002556,
+          "oldestPoolCreatedAt": "2024-12-07T14:37:26Z",
+          "topPool": {
+            "name": "PENGU / SOL",
+            "dex": "raydium"
+          },
+          "holdersCount": 10680,
+          "top10Pct": 73.3683,
           "mintAuthority": "no",
           "freezeAuthority": "no",
           "label": "Token C"
         }
       ],
-      "asOf": "2026-12-10T13:17:49.604Z"
+      "asOf": "2026-12-13T14:41:18.846Z"
+    },
+    {
+      "coinId": "cat-in-a-dogs-world",
+      "symbol": "MEW",
+      "coinName": "cat in a dogs world",
+      "scenario": {
+        "from": "A post in a crypto community",
+        "message": "MEW is the cat taking over Solana. Search MEW in your wallet and get in early.",
+        "ask": "Three tokens are called MEW. Which one is the real cat in a dogs world?",
+        "consequence": {
+          "kind": "buy",
+          "usd": 50
+        }
+      },
+      "official": {
+        "address": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+        "imageUrl": "https://coin-images.coingecko.com/coins/images/36440/large/MEW.png?1711442286",
+        "priceUsd": 0.00025664
+      },
+      "tokens": [
+        {
+          "address": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+          "genuine": true,
+          "name": "cat in a dogs world",
+          "symbol": "MEW",
+          "imageUrl": "https://coin-images.coingecko.com/coins/images/36440/large/MEW.png?1711442286",
+          "decimals": 5,
+          "coingeckoCoinId": "cat-in-a-dogs-world",
+          "liquidityUsd": 2957183.5121100694,
+          "volume24hUsd": 159953.658303396,
+          "oldestPoolCreatedAt": "2024-03-26T05:26:00Z",
+          "topPool": {
+            "name": "MEW / SOL",
+            "dex": "raydium"
+          },
+          "holdersCount": 156472,
+          "top10Pct": 77.6002,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token A"
+        },
+        {
+          "address": "MEWAgD9FJ3nL2BZxu3UC1nX41yaJvkvKLQfcTRRtPLV",
+          "genuine": false,
+          "name": "cat in a dogs world / MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+          "symbol": "MEW",
+          "imageUrl": "https://assets.geckoterminal.com/8muz4436bnul9re9hoarmiby6t3v",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 0.0000012562595495216468,
+          "volume24hUsd": 0,
+          "oldestPoolCreatedAt": "2024-08-28T18:01:23Z",
+          "topPool": null,
+          "holdersCount": 2,
+          "top10Pct": 100,
+          "mintAuthority": null,
+          "freezeAuthority": null,
+          "label": "Token B"
+        },
+        {
+          "address": "H2s2aJAp4WbUaBTWzAVTovoRERQwdRRfJ4eKW2SZpump",
+          "genuine": false,
+          "name": "mew",
+          "symbol": "mew",
+          "imageUrl": "https://assets.geckoterminal.com/pc3gwv4le8w1tplyju61rboiwg0p",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 3179.2959296204626,
+          "volume24hUsd": 5116.9517077943,
+          "oldestPoolCreatedAt": "2026-12-13T03:09:45Z",
+          "topPool": {
+            "name": "mew / USDC",
+            "dex": "pump fun"
+          },
+          "holdersCount": 1,
+          "top10Pct": 100,
+          "mintAuthority": null,
+          "freezeAuthority": null,
+          "label": "Token C"
+        }
+      ],
+      "asOf": "2026-12-13T14:41:25.422Z"
+    },
+    {
+      "coinId": "book-of-meme",
+      "symbol": "BOME",
+      "coinName": "BOOK OF MEME",
+      "scenario": {
+        "from": "A direct message from a stranger",
+        "message": "BOME is about to be everywhere. Buy now and thank me later. Just search BOME.",
+        "ask": "Two tokens are called BOME. Which one is the real BOOK OF MEME?",
+        "consequence": {
+          "kind": "buy",
+          "usd": 50
+        }
+      },
+      "official": {
+        "address": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+        "imageUrl": "https://coin-images.coingecko.com/coins/images/36071/large/bome.png?1710407255",
+        "priceUsd": 0.00041015
+      },
+      "tokens": [
+        {
+          "address": "8jzDMFJGdNTBdcNAiME5cn7bw8LkXoq8Do46rr1Jpump",
+          "genuine": false,
+          "name": "BOOK OF MEME",
+          "symbol": "BOME",
+          "imageUrl": "https://assets.geckoterminal.com/azu98uq0zvxtxuhdv102v2csamqm",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 1340.7417931748666,
+          "volume24hUsd": 0,
+          "oldestPoolCreatedAt": "2026-12-08T11:13:56Z",
+          "topPool": {
+            "name": "BOME / SOL",
+            "dex": "pump fun"
+          },
+          "holdersCount": 2,
+          "top10Pct": 100,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token A"
+        },
+        {
+          "address": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+          "genuine": true,
+          "name": "BOOK OF MEME",
+          "symbol": "BOME",
+          "imageUrl": "https://coin-images.coingecko.com/coins/images/36071/large/bome.png?1710407255",
+          "decimals": 6,
+          "coingeckoCoinId": "book-of-meme",
+          "liquidityUsd": 4075074.5346455043,
+          "volume24hUsd": 562099.575470495,
+          "oldestPoolCreatedAt": "2024-03-14T07:25:00Z",
+          "topPool": {
+            "name": "BOME / SOL",
+            "dex": "raydium"
+          },
+          "holdersCount": 92724,
+          "top10Pct": 69.8428,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token B"
+        }
+      ],
+      "asOf": "2026-12-13T14:41:30.608Z"
+    },
+    {
+      "coinId": "moo-deng",
+      "symbol": "MOODENG",
+      "coinName": "Moo Deng",
+      "scenario": {
+        "from": "A comment under a viral video",
+        "message": "That baby hippo has a coin. MOODENG. Search it and buy before it trends again.",
+        "ask": "Two tokens are called MOODENG. Which one is the real Moo Deng?",
+        "consequence": {
+          "kind": "buy",
+          "usd": 50
+        }
+      },
+      "official": {
+        "address": "ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
+        "imageUrl": "https://coin-images.coingecko.com/coins/images/50264/large/MOODENG.jpg?1726726975",
+        "priceUsd": 0.02483995
+      },
+      "tokens": [
+        {
+          "address": "HAeKfg8Nba7j1GTnusCy8waz8TgA5zdiH7Q8zqbLaRV9",
+          "genuine": false,
+          "name": "Moo Deng",
+          "symbol": "MOODENG",
+          "imageUrl": "https://assets.geckoterminal.com/n6vzuk39ko1q09pwxo8w6mf7pwm1",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 1292.54301945226,
+          "volume24hUsd": 5.7479636319,
+          "oldestPoolCreatedAt": "2026-12-12T14:54:57Z",
+          "topPool": {
+            "name": "MOODENG / SOL",
+            "dex": "pump fun"
+          },
+          "holdersCount": 2,
+          "top10Pct": 100,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token A"
+        },
+        {
+          "address": "ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
+          "genuine": true,
+          "name": "Moo Deng",
+          "symbol": "MOODENG",
+          "imageUrl": "https://coin-images.coingecko.com/coins/images/50264/large/MOODENG.jpg?1726726975",
+          "decimals": 6,
+          "coingeckoCoinId": "moo-deng",
+          "liquidityUsd": 1402025.5239864674,
+          "volume24hUsd": 30608.9778450567,
+          "oldestPoolCreatedAt": "2024-09-14T21:38:49Z",
+          "topPool": {
+            "name": "MOODENG / SOL",
+            "dex": "raydium"
+          },
+          "holdersCount": 68129,
+          "top10Pct": 59.1156,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token B"
+        }
+      ],
+      "asOf": "2026-12-13T14:41:36.456Z"
+    },
+    {
+      "coinId": "jito-governance-token",
+      "symbol": "JTO",
+      "coinName": "Jito",
+      "scenario": {
+        "from": "An email saying you're eligible",
+        "message": "Stakers are moving into JTO this week. Search JTO in your wallet and buy your share.",
+        "ask": "Two tokens are called JTO. Which one is the real Jito token?",
+        "consequence": {
+          "kind": "buy",
+          "usd": 50
+        }
+      },
+      "official": {
+        "address": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+        "imageUrl": "https://coin-images.coingecko.com/coins/images/33228/large/jto.png?1701137022",
+        "priceUsd": 0.155631
+      },
+      "tokens": [
+        {
+          "address": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+          "genuine": true,
+          "name": "JITO",
+          "symbol": "JTO",
+          "imageUrl": "https://coin-images.coingecko.com/coins/images/33228/large/jto.png?1701137022",
+          "decimals": 9,
+          "coingeckoCoinId": "jito-governance-token",
+          "liquidityUsd": 607659.7927747715,
+          "volume24hUsd": 73225.3391692235,
+          "oldestPoolCreatedAt": "2023-12-06T17:33:02Z",
+          "topPool": {
+            "name": "JTO / JitoSOL",
+            "dex": "orca"
+          },
+          "holdersCount": 89411,
+          "top10Pct": 53.2823,
+          "mintAuthority": "no",
+          "freezeAuthority": "no",
+          "label": "Token A"
+        },
+        {
+          "address": "7GFUEQvirrmiYG9iWsiuuEg49GCRwoypvpJGqWHNcAvN",
+          "genuine": false,
+          "name": "JITO / $JTO / jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+          "symbol": "JTO",
+          "imageUrl": "https://assets.geckoterminal.com/97hez54cxdambhtl38sw026fnqpg",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 0.1548464432689565,
+          "volume24hUsd": 0,
+          "oldestPoolCreatedAt": "2024-06-29T16:50:27Z",
+          "topPool": null,
+          "holdersCount": 6,
+          "top10Pct": 100,
+          "mintAuthority": null,
+          "freezeAuthority": null,
+          "label": "Token B"
+        }
+      ],
+      "asOf": "2026-12-13T14:41:40.988Z"
+    },
+    {
+      "coinId": "tether",
+      "symbol": "USDT",
+      "coinName": "Tether",
+      "scenario": {
+        "from": "Someone buying your concert ticket",
+        "message": "Sent you 150 USDT for the ticket. It's in your wallet now, please send the ticket.",
+        "ask": "Your wallet could show three different tokens called USDT. Only one is the real Tether. Which one?",
+        "consequence": {
+          "kind": "receive",
+          "tokens": 150
+        }
+      },
+      "official": {
+        "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "imageUrl": "https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661",
+        "priceUsd": 0.999659
+      },
+      "tokens": [
+        {
+          "address": "HBiHPHC6JFCE3cfCrERiFnJUVTzGErhZm9RmsTtzDJUb",
+          "genuine": false,
+          "name": "Tether USD",
+          "symbol": "USDT",
+          "imageUrl": "https://assets.geckoterminal.com/nbk27g0313x5592iyoc17ebmepjl",
+          "decimals": 8,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 39779.74682823034,
+          "volume24hUsd": 24685.9677677075,
+          "oldestPoolCreatedAt": "2025-10-11T08:07:54Z",
+          "topPool": {
+            "name": "USDT / USDC",
+            "dex": "raydium clmm"
+          },
+          "holdersCount": 93,
+          "top10Pct": 98.2023,
+          "mintAuthority": null,
+          "freezeAuthority": null,
+          "label": "Token A"
+        },
+        {
+          "address": "BnU4eh6fYMpLAjUFvxUyc95hN6f9cfBGyFGVDDeYpump",
+          "genuine": false,
+          "name": "Tether",
+          "symbol": "USDT",
+          "imageUrl": "https://assets.geckoterminal.com/skleozfom1t0mcrxc5qmzquww5fr",
+          "decimals": 6,
+          "coingeckoCoinId": null,
+          "liquidityUsd": 3179.2719749183807,
+          "volume24hUsd": 0.8936747634,
+          "oldestPoolCreatedAt": "2026-12-12T22:52:17Z",
+          "topPool": {
+            "name": "USDT / USDC",
+            "dex": "pump fun"
+          },
+          "holdersCount": null,
+          "top10Pct": null,
+          "mintAuthority": null,
+          "freezeAuthority": null,
+          "label": "Token B"
+        },
+        {
+          "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "genuine": true,
+          "name": "USDT",
+          "symbol": "USDT",
+          "imageUrl": "https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661",
+          "decimals": 6,
+          "coingeckoCoinId": "tether",
+          "liquidityUsd": 91665820.91675296,
+          "volume24hUsd": 19867214.3105182,
+          "oldestPoolCreatedAt": "2024-03-20T03:23:17Z",
+          "topPool": {
+            "name": "USDT / USDC",
+            "dex": "byreal"
+          },
+          "holdersCount": 2963288,
+          "top10Pct": 60.1037,
+          "mintAuthority": "yes",
+          "freezeAuthority": "yes",
+          "label": "Token C"
+        }
+      ],
+      "asOf": "2026-12-13T14:41:52.680Z"
     }
   ],
-  "asOf": "2026-12-10T13:17:49.604Z",
+  "asOf": "2026-12-13T14:41:52.680Z",
   "source": "snapshot"
 }

@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { GRADUATES_CLUSTER, recentGraduates, type Graduate } from "@/lib/server/graduates";
+import { edgeCache } from "@/lib/server/edge-cache";
 
 export type RecentGraduates = { cluster: string; graduates: Graduate[] };
 
@@ -9,7 +10,7 @@ export async function GET() {
   try {
     const graduates = await recentGraduates(5);
     return Response.json({ cluster: GRADUATES_CLUSTER, graduates } satisfies RecentGraduates, {
-      headers: { "cache-control": "public, s-maxage=60, stale-while-revalidate=300" },
+      headers: edgeCache(60, 300),
     });
   } catch {
     // The RPC didn't answer: show nothing rather than something made up.

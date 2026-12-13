@@ -23,6 +23,8 @@ Two or three real Solana tokens share a name like "WIF". Only one is the real co
 
 The other tokens are not invented. They are real look-alikes found with Coingecko's onchain pool search. If the learner picks one, Astute gets a live Jupiter quote for selling it straight back and shows the loss.
 
+The coins rotate daily from a list of ten well-known Solana coins, each checked for real same-name copies: two "buy" cases and one "you've been paid" case (USDC or USDT), because a fake payment is a different scam.
+
 ![Spot the Fake evidence board](docs/screenshots/02-spot-the-fake.png)
 ![What a wrong pick would have cost](docs/screenshots/03-spot-outcome.png)
 
@@ -130,7 +132,11 @@ Without the badge variables, everything works except claiming, which the page ex
 ### Scripts
 
 - `node scripts/verify-apis.mjs`: checks that each Coingecko and Jupiter endpoint responds with the fields Astute relies on.
-- `node scripts/snapshot.mjs [baseUrl]`: refreshes the dated fallback examples in `src/data/snapshots/` (written only when the data is live).
+- `node scripts/snapshot.mjs [baseUrl]`: refreshes the dated fallback examples in `src/data/snapshots/` with every coin that can be built, so the fallback still rotates daily (written only when the data is live).
+
+## What's next
+
+- Bring the check to any token, starting with a curated list of major coins.
 
 ---
 

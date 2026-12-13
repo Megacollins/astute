@@ -222,7 +222,8 @@ function TokenHeader({ t, chosen, revealed, order }: { t: SpotToken; chosen: boo
       <TokenAvatar src={t.imageUrl} symbol={t.symbol} size={44} />
       <div className="min-w-0">
         <p className="truncate font-medium text-ink-900">{t.symbol}</p>
-        <p className="line-clamp-2 text-[13px] leading-snug text-ink-600">{t.name}</p>
+        {/* Names are user-made; some even contain an address, so let them break anywhere */}
+        <p className="line-clamp-2 text-[13px] leading-snug text-ink-600 [overflow-wrap:anywhere]">{t.name}</p>
       </div>
       <Address value={t.address} compact link />
       {revealed && (
@@ -744,6 +745,7 @@ function PoolFact({ t, usd, money }: { t: SpotToken; usd: number | null; money: 
   return (
     <p className="mt-3 max-w-[58ch] animate-rise rounded-[var(--radius-control)] bg-white/70 p-4 text-ink-800 ring-1 ring-coral-100 [animation-delay:400ms]">
       {t.label}&apos;s pools hold <b className="tabular font-medium">{money(liq)}</b> in total.
+      {liq === 0 && " There's no money in them to sell into."}
       {share !== null && (share >= 1 ? ` Your ${money(usd!)} is more than everything in them.` : ` Your ${money(usd!)} would be ${share < 0.01 ? "under 1%" : `${Math.round(share * 100)}%`} of all the money in them.`)}
     </p>
   );

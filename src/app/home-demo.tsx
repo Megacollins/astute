@@ -232,7 +232,8 @@ function SceneMessage({ c, wrong, phase }: { c: SpotCase; wrong: SpotToken; phas
 
 function SceneEvidence({ c, t, phase, usd, money }: { c: SpotCase; t: SpotToken; phase: number; usd: number; money: (n: number) => string }) {
   const age = ageFrom(t.oldestPoolCreatedAt);
-  const share = t.liquidityUsd ? usd / t.liquidityUsd : null;
+  // $0 is a reported figure (an empty pool), not a missing one
+  const share = t.liquidityUsd === null ? null : t.liquidityUsd > 0 ? usd / t.liquidityUsd : Infinity;
   const facts: Array<[string, React.ReactNode]> = [
     ["Money in its trading pools", t.liquidityUsd === null ? "Not reported" : <Count value={t.liquidityUsd} from={0} format={money} duration={700} />],
     ["Wallets holding it", t.holdersCount === null ? "Not reported" : <Count value={t.holdersCount} from={0} format={(n) => formatTokenAmount(Math.round(n))} duration={700} />],
@@ -243,7 +244,7 @@ function SceneEvidence({ c, t, phase, usd, money }: { c: SpotCase; t: SpotToken;
       <div className="flex items-center gap-3">
         <TokenAvatar src={t.imageUrl} symbol={t.symbol} size={36} />
         <div className="min-w-0">
-          <p className="truncate font-medium text-ink-900">
+          <p className="line-clamp-2 font-medium text-ink-900 [overflow-wrap:anywhere]">
             {t.symbol} <span className="font-normal text-ink-600">· {t.name}</span>
           </p>
           <Address value={t.address} compact className="text-[12px]" />
@@ -338,9 +339,9 @@ function SceneEnd({ usd, money }: { usd: number; money: (n: number) => string })
 /** With reduced motion: the same story, still, in order. */
 function StillStory({ c, wrong, genuine, usd, money }: { c: SpotCase; wrong: SpotToken; genuine: SpotToken; usd: number; money: (n: number) => string }) {
   const age = ageFrom(wrong.oldestPoolCreatedAt);
-  const share = wrong.liquidityUsd ? usd / wrong.liquidityUsd : null;
+  const share = wrong.liquidityUsd === null ? null : wrong.liquidityUsd > 0 ? usd / wrong.liquidityUsd : Infinity;
   return (
-    <ol className="mt-4 grid gap-3 text-[14px] leading-snug text-ink-800">
+    <ol className="mt-4 grid gap-3 text-[14px] leading-snug text-ink-800 [overflow-wrap:anywhere]">
       <li>
         <b className="font-medium">1.</b> {c.scenario.from}: <i className="font-serif text-[16px]">“{c.scenario.message}”</i>
       </li>

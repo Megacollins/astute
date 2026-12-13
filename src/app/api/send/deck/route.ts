@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getCoin } from "@/lib/server/coingecko";
 import spotSnapshot from "@/data/snapshots/spot-deck.json";
+import { edgeCache } from "@/lib/server/edge-cache";
 
 export type SendDeckData = {
   /** A real, well-known token mint used for the "sent to a token address" mistake. */
@@ -21,7 +22,7 @@ export async function GET() {
       asOf: new Date(r.storedAt).toISOString(),
       source: "live",
     };
-    return Response.json(body, { headers: { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+    return Response.json(body, { headers: edgeCache(3600, 86400) });
   } catch {
     const bonk = (spotSnapshot as { cases: Array<{ coinId: string; coinName: string; symbol: string; official: { address: string; imageUrl: string | null }; asOf: string }> }).cases.find((c) => c.coinId === "bonk");
     if (!bonk) return Response.json({ error: "Market data unavailable" }, { status: 503 });
