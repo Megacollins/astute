@@ -164,6 +164,7 @@ export function SwapSmart() {
   return (
     <div className="pt-8 sm:pt-12">
       <Situation
+        attribution={<Attribution onchain asOf={pair.asOf} snapshot={pair.source === "snapshot"} />}
         lines={[
           <>You want to swap 1 SOL{solUsd !== null && <>, about {money(solUsd)},</>} into a token.</>,
           <>Two real tokens are on offer. Each trades in its own pools.</>,
@@ -360,7 +361,7 @@ function PoolCard({ t, other, tag }: { t: SwapToken; other: SwapToken; tag: stri
 }
 
 /** The setup, a line at a time, then the experiment. One tap skips it. */
-function Situation({ lines, children }: { lines: React.ReactNode[]; children: React.ReactNode }) {
+function Situation({ lines, attribution, children }: { lines: React.ReactNode[]; attribution: React.ReactNode; children: React.ReactNode }) {
   const step = 750;
   const { phase, done, skip } = useOpening([...lines.map((_, i) => 250 + i * step), 250 + lines.length * step + 250]);
   return (
@@ -376,6 +377,8 @@ function Situation({ lines, children }: { lines: React.ReactNode[]; children: Re
           </p>
         ))}
       </div>
+      {/* The opening already quotes Coingecko's pool figures, so it carries the credit too */}
+      {!done && phase > 0 && <div className="mt-4 animate-fade">{attribution}</div>}
       {done && children}
     </>
   );
