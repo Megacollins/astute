@@ -9,7 +9,7 @@ import { useMarket } from "@/components/providers";
 import { Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, Spinner, TokenAvatar, cx } from "@/components/ui";
 import { formatDate, formatTokenAmount } from "@/lib/format";
 import { scrollStyle } from "@/lib/motion";
-import { completeMission } from "@/lib/progress";
+import { completeMission, recordActivity } from "@/lib/progress";
 import type { SwapToken } from "@/lib/swap/pair";
 
 const AMOUNTS = [1, 5, 10, 25, 50] as const;
@@ -142,6 +142,22 @@ export function SwapSmart() {
   const finish = () => {
     if (done) return;
     setDone(true);
+    // The receipt: at the largest amount tried, which swap cost more, by how much.
+    const n = [...tried].filter(ready).sort((a, b) => b - a)[0];
+    const d = n ? cost(pair.deep, n) : null;
+    const th = n ? cost(pair.thin, n) : null;
+    if (n && d && th) {
+      const diff = th.lostUsd - d.lostUsd;
+      const [pricier, cheaper] = diff >= 0 ? [pair.thin, pair.deep] : [pair.deep, pair.thin];
+      recordActivity({
+        mission: "swap",
+        title: `At ${n} SOL, swapping into ${pricier.symbol} cost more than into ${cheaper.symbol}`,
+        amountUsd: Math.abs(diff),
+        amountNote: "difference",
+        tone: "neutral",
+        lesson: "Compare your amount with the pool's liquidity.",
+      });
+    }
     completeMission("swap", { correct: prediction === actual ? 1 : 0, total: 1, habits: tried.size >= 2 ? 1 : 0 });
   };
 

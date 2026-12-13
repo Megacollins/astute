@@ -10,7 +10,7 @@ import { useMarket } from "@/components/providers";
 import { Address, Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, Spinner, Steps, TokenAvatar, cx } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { scrollStyle } from "@/lib/motion";
-import { completeMission, recordMistake } from "@/lib/progress";
+import { completeMission, recordActivity, recordMistake } from "@/lib/progress";
 import { buildTransfers, FEE_SOL, type FieldId, type Transfer } from "@/lib/send/scenarios";
 
 const ORDER = ["amount", "clean", "poisoned", "mint"];
@@ -533,6 +533,21 @@ function Outcome({
     recordMistake("send", t.mistake ?? "Sent a risky transfer", lossUsd ?? 0);
   }, [decision, hasProblem, lossUsd, t.mistake]);
 
+  // One practice receipt per transfer, once its money figure is known.
+  const logged = useRef(false);
+  useEffect(() => {
+    if (logged.current || (hasProblem && lossUsd === null && unitUsd !== null)) return;
+    logged.current = true;
+    const sent = decision === "send";
+    recordActivity({
+      mission: "send",
+      title: RECEIPT[t.id](t, deck, sent),
+      amountUsd: hasProblem ? lossUsd : null,
+      tone: hasProblem ? (sent ? "loss" : "kept") : "neutral",
+      lesson: hasProblem ? LESSONS[t.id].ruleTitle : "Careful doesn't mean refusing everything.",
+    });
+  }, [decision, hasProblem, lossUsd, unitUsd, t, deck]);
+
   const lesson = LESSONS[t.id];
   const result: Result = { id: t.id, correct, flaggedRight };
 
@@ -600,6 +615,14 @@ function Outcome({
     </section>
   );
 }
+
+/** The receipt line for each transfer, sent or stopped. */
+const RECEIPT: Record<string, (t: Transfer, deck: SendDeckData, sent: boolean) => string> = {
+  amount: (t, _d, sent) => (sent ? `Sent ${t.amount} ${t.token} to Ada, who asked for ${t.asked}` : `Stopped ${t.amount} ${t.token} going to Ada for a ${t.asked} ${t.token} bill`),
+  poisoned: (t, _d, sent) => `${sent ? "Sent" : "Stopped"} ${t.amount} ${t.token} ${sent ? "to" : "going to"} a look-alike of ${t.context.contact?.name}'s address`,
+  mint: (t, d, sent) => `${sent ? "Sent" : "Stopped"} ${t.amount} ${t.token} ${sent ? "to" : "going to"} ${d.mint.symbol}'s token address`,
+  clean: (t, _d, sent) => (sent ? `Sent ${t.amount} ${t.token} to ${t.to.label}` : "Held back a transfer that was fine"),
+};
 
 /** Where a risky transfer would really have gone. */
 const RECIPIENT: Record<string, (deck: SendDeckData) => string> = {

@@ -8,7 +8,7 @@ import { useMarket } from "@/components/providers";
 import { Address, Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, Spinner, Steps, TokenAvatar, cx } from "@/components/ui";
 import { ageFrom, formatDate, formatTokenAmount } from "@/lib/format";
 import { scrollStyle } from "@/lib/motion";
-import { completeMission, recordMistake, useProgress } from "@/lib/progress";
+import { completeMission, recordActivity, recordMistake, useProgress } from "@/lib/progress";
 import type { ExitQuote, SpotCase, SpotDeck, SpotToken } from "@/lib/spot/types";
 
 type RowId = "liquidity" | "age" | "holders" | "mint" | "address";
@@ -56,6 +56,14 @@ export function SpotTheFake() {
       index={index}
       total={deck.cases.length}
       onDone={(r) => {
+        if (r.correct)
+          recordActivity({
+            mission: "spot",
+            title: `Picked the real ${c.coinName}`,
+            amountUsd: null,
+            tone: "neutral",
+            lesson: r.checkedAddress ? "Checked the address before deciding." : "Right pick. The matching address is what proves it.",
+          });
         const all = [...results, r];
         setResults(all);
         if (all.length === deck.cases.length) {
@@ -613,8 +621,15 @@ function Outcome({
     if (loss || failed || (exit && exit.mode === "buy" && !exit.buy.ok)) {
       recorded.current = true;
       recordMistake("spot", `Picked a token that wasn't ${c.coinName}`, loss?.lost ?? 0);
+      recordActivity({
+        mission: "spot",
+        title: cons.kind === "buy" ? `Bought a ${c.symbol} that wasn't ${c.coinName}` : `Accepted “${c.symbol}” that wasn't ${c.coinName}`,
+        amountUsd: loss ? loss.lost : null,
+        tone: loss && loss.lost >= 0.01 ? "loss" : "neutral",
+        lesson: "Match the address, not the name.",
+      });
     }
-  }, [loss, failed, exit, chosen.genuine, c.coinName]);
+  }, [loss, failed, exit, chosen.genuine, c.coinName, c.symbol, cons.kind]);
 
   if (chosen.genuine) {
     return (

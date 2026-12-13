@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { useMarket } from "./providers";
-import { useProgress } from "@/lib/progress";
+import { readProgress, useProgress } from "@/lib/progress";
 import { practiceWalletUsd } from "@/lib/wallet";
 import { Count } from "./count";
 import { cx } from "./ui";
@@ -22,6 +22,8 @@ export function Wordmark({ className }: { className?: string }) {
 
 /** Dots already shown as complete in this visit, so only a new completion lights up. */
 const seenDots: boolean[] = [];
+/** Mistakes already shown on the wallet, so only a new one lands on it. */
+const seenMistakes = { n: null as number | null };
 
 export function TopBar() {
   const { prices, money } = useMarket();
@@ -31,6 +33,20 @@ export function TopBar() {
   useEffect(() => {
     done.forEach((d, i) => d && (seenDots[i] = true));
   });
+
+  // A new practice loss shows on the wallet for a moment, then the balance simply is what it is.
+  const count = progress.mistakes.length;
+  const last = progress.mistakes.at(-1);
+  const fresh = seenMistakes.n !== null && count > seenMistakes.n && !!last && last.lossUsd >= 0.01;
+  useEffect(() => {
+    // On arrival, what's already saved counts as seen (React's first pass reports an empty store).
+    if (seenMistakes.n === null) {
+      seenMistakes.n = readProgress().mistakes.length;
+      return;
+    }
+    const t = window.setTimeout(() => (seenMistakes.n = count), 2600);
+    return () => clearTimeout(t);
+  }, [count]);
 
   return (
     <header className="sticky top-0 z-30 border-b border-ivory-200/80 bg-ivory-50/90 backdrop-blur-[6px]">
@@ -42,6 +58,7 @@ export function TopBar() {
               <span key={i} className={cx("size-2 rounded-full transition-[background-color,scale] duration-300", d ? "bg-forest-700" : "scale-75 bg-ivory-300", d && !seenDots[i] && "animate-lit")} />
             ))}
           </div>
+          <span className="relative">
           <Link
             href="/learn"
             className="flex min-h-11 items-center gap-2 rounded-full bg-white/80 px-4 text-[14px] ring-1 ring-inset ring-ivory-200 transition hover:ring-sage-300"
@@ -49,6 +66,12 @@ export function TopBar() {
             <span className="text-ink-600">Practice wallet</span>
             <span className="tabular font-medium text-ink-900">{wallet === null ? "—" : <Count value={wallet} format={money} remember="top-bar" duration={700} />}</span>
           </Link>
+          {fresh && (
+            <span key={count} role="status" className="absolute top-full right-3 mt-1.5 animate-toast rounded-full bg-coral-50 px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-coral-700 ring-1 ring-coral-100">
+              −{money(last.lossUsd)} practice money
+            </span>
+          )}
+          </span>
         </div>
       </div>
     </header>
