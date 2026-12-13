@@ -37,7 +37,7 @@ export function Unfold({ children, className, delay = 0.2 }: { children: React.R
       className={className}
       initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, rotate: -10, clipPath: "circle(8% at 50% 50%)" }}
       animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1, rotate: 0, clipPath: "circle(72% at 50% 50%)" }}
-      transition={{ duration: 0.8, ease: CALM, delay }}
+      transition={{ duration: reduced ? 0.2 : 0.8, ease: CALM, delay: reduced ? 0 : delay }}
     >
       {children}
     </m.div>

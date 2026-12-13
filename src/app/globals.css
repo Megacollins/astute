@@ -63,6 +63,7 @@
   --animate-place: place 700ms var(--ease-calm) both;
   --animate-glide: glide 420ms var(--ease-calm) both;
   --animate-toast: toast 2600ms var(--ease-calm) both;
+  --animate-light: light 600ms var(--ease-calm) both;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
@@ -145,6 +146,11 @@
     12% { opacity: 1; transform: none; }
     80% { opacity: 1; }
     to { opacity: 0; }
+  }
+  /* A skill card coming on, like a light. */
+  @keyframes light {
+    from { opacity: 0.35; background-color: var(--color-ivory-50); }
+    to { opacity: 1; background-color: var(--color-sage-50); }
   }
   @keyframes dim {
     to { opacity: 0.45; }
