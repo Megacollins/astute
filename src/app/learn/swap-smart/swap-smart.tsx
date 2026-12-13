@@ -406,12 +406,12 @@ function Experiment({ pair, deep, thin, sol }: { pair: SwapPairResponse; deep: C
           const heavy = c.lostUsd > c.paidUsd * 0.02;
           return (
             <li key={t.address}>
-              <div className="flex items-center justify-between gap-3 text-[14px]">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[14px]">
                 <span className="flex min-w-0 items-center gap-2">
                   <TokenAvatar src={t.imageUrl} symbol={t.symbol} size={22} />
                   <span className="truncate font-medium text-ink-900">{t.symbol}</span>
                 </span>
-                <span className="tabular shrink-0 text-ink-700">
+                <span className="tabular text-ink-700">
                   {pct(share)} of its pools · costs {pct(c.lostUsd / c.paidUsd)}
                 </span>
               </div>
@@ -456,13 +456,16 @@ function AmountPicker({ value, onChange }: { value: Amount; onChange: (a: Amount
             key={a}
             role="radio"
             aria-checked={value === a}
+            aria-label={`${a} SOL`}
             onClick={() => onChange(a)}
             className={cx(
-              "min-h-11 rounded-full px-1 text-[14px] font-medium transition-[background-color,color,scale] duration-200 active:scale-[0.97] sm:text-[15px]",
+              "min-h-11 rounded-full px-1 text-[14px] font-medium whitespace-nowrap transition-[background-color,color,scale] duration-200 active:scale-[0.97] sm:text-[15px]",
               value === a ? "bg-forest-700 text-ivory-50" : "text-ink-700 hover:text-forest-700",
             )}
           >
-            {a} SOL
+            {a}
+            {/* the unit joins the number once there's room for it on one line */}
+            <span className="max-[399px]:hidden"> SOL</span>
           </button>
         ))}
       </div>

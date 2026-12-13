@@ -399,17 +399,15 @@ function Row({
       )}
       style={{ animationDelay: `${order * 120}ms` }}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-600">{label}</p>
-            {mark && (
-              <span className={cx("animate-fade rounded-full px-2 py-0.5 text-[12px] font-medium", mark === "caught" ? "bg-sage-200 text-forest-800" : "bg-coral-100 text-coral-700")}>
-                {mark === "caught" ? "The problem, caught" : "The problem"}
-              </span>
-            )}
-          </div>
-          <div className="mt-1">{children}</div>
+      {/* The label line carries the flag, so the content below gets the full width at any size */}
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-600">{label}</p>
+          {mark && (
+            <span className={cx("animate-fade rounded-full px-2 py-0.5 text-[12px] font-medium", mark === "caught" ? "bg-sage-200 text-forest-800" : "bg-coral-100 text-coral-700")}>
+              {mark === "caught" ? "The problem, caught" : "The problem"}
+            </span>
+          )}
         </div>
         {onFlag && (
           <button
@@ -426,6 +424,7 @@ function Row({
           </button>
         )}
       </div>
+      <div className="min-w-0">{children}</div>
       {footer}
     </div>
   );
@@ -634,13 +633,13 @@ const RECIPIENT: Record<string, (deck: SendDeckData) => string> = {
 function Transit({ from, to, tone }: { from: string; to: string; tone: "coral" | "sage" }) {
   return (
     <div className="mt-5 flex items-center gap-2" aria-hidden>
-      <span className="tabular shrink-0 rounded-full bg-white/80 px-3 py-1 text-[13px] font-medium text-ink-900 ring-1 ring-ivory-300">{from}</span>
-      <span className="relative h-px min-w-10 flex-1 border-t border-dashed border-ink-400/50">
+      <span className="tabular shrink-0 rounded-full whitespace-nowrap bg-white/80 px-3 py-1 text-[13px] font-medium text-ink-900 ring-1 ring-ivory-300">{from}</span>
+      <span className="relative h-px min-w-5 flex-1 border-t border-dashed border-ink-400/50">
         <span className={cx("absolute -top-[7.5px] size-3.5 animate-travel rounded-full", tone === "coral" ? "bg-coral-700" : "bg-forest-700")} />
       </span>
       <span
         className={cx(
-          "shrink-0 animate-land rounded-full px-3 py-1 text-[13px] font-medium",
+          "min-w-0 animate-land rounded-[14px] px-2.5 py-1 text-center text-[13px] leading-tight font-medium text-balance",
           tone === "coral" ? "bg-coral-100 text-coral-700" : "bg-sage-200 text-forest-800",
         )}
       >

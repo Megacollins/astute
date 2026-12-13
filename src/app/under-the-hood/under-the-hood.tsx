@@ -112,7 +112,7 @@ function CallCard({ def, n }: { def: CallDef; n: number }) {
 
       <details className="mt-4 text-[14px] text-ink-700">
         <summary className="cursor-pointer text-ink-600">Fields Astute reads</summary>
-        <ul className="mt-2 grid gap-1 font-mono text-[13px]">
+        <ul className="mt-2 grid gap-1 font-mono text-[13px] [overflow-wrap:anywhere]">
           {def.fields.map((f) => (
             <li key={f}>{f}</li>
           ))}

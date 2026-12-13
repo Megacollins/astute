@@ -65,7 +65,7 @@ export default function Learn() {
         <PracticeActivity />
 
         <section className="mt-16">
-          <div className="flex items-baseline justify-between">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 className="text-[32px]">Your missions</h2>
             <p className="text-[14px] text-ink-600">{MISSIONS.filter((m) => progress.missions[m.id].done).length} of 3 complete</p>
           </div>

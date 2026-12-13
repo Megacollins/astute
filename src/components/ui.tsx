@@ -226,9 +226,9 @@ export function Spinner({ className }: { className?: string }) {
 /* ───────── Progress through a mission's cases ───────── */
 export function Steps({ index, total }: { index: number; total: number }) {
   return (
-    <div className="flex gap-1.5" aria-hidden>
+    <div className="flex shrink-0 gap-1" aria-hidden>
       {Array.from({ length: total }).map((_, i) => (
-        <span key={i} className={cx("h-1 w-8 overflow-hidden rounded-full", i === index ? "bg-sage-300" : "bg-ivory-300")}>
+        <span key={i} className={cx("h-1 w-4 overflow-hidden rounded-full min-[400px]:w-6 sm:w-8", i === index ? "bg-sage-300" : "bg-ivory-300")}>
           {i < index && <span className={cx("block h-full origin-left bg-forest-700", i === index - 1 && "animate-fill")} />}
         </span>
       ))}

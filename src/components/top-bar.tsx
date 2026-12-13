@@ -61,9 +61,10 @@ export function TopBar() {
           <span className="relative">
           <Link
             href="/learn"
-            className="flex min-h-11 items-center gap-2 rounded-full bg-white/80 px-4 text-[14px] ring-1 ring-inset ring-ivory-200 transition hover:ring-sage-300"
+            aria-label="Practice wallet"
+            className="flex min-h-11 items-center gap-2 rounded-full bg-white/80 px-4 text-[14px] whitespace-nowrap ring-1 ring-inset ring-ivory-200 transition hover:ring-sage-300"
           >
-            <span className="text-ink-600">Practice wallet</span>
+            <span className="text-ink-600 max-[379px]:hidden">Practice wallet</span>
             <span className="tabular font-medium text-ink-900">{wallet === null ? "—" : <Count value={wallet} format={money} remember="top-bar" duration={700} />}</span>
           </Link>
           {fresh && (

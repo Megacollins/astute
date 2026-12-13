@@ -22,6 +22,8 @@ const ROWS: Array<{ id: RowId; title: string; hint: string }> = [
 ];
 
 const colsFor = (c: SpotCase) => (c.tokens.length === 2 ? "grid-cols-2" : "grid-cols-3");
+/** Side by side from the small breakpoint; on phones each token gets its own row. */
+const smColsFor = (c: SpotCase) => (c.tokens.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3");
 
 type Result = { coinId: string; correct: boolean; checkedAddress: boolean };
 
@@ -116,7 +118,7 @@ function CaseView({ deck, c, index, total, onDone }: { deck: SpotDeck; c: SpotCa
 
   return (
     <div className="pt-8 sm:pt-12">
-      <div className="flex min-h-11 items-center justify-between gap-4">
+      <div className="flex min-h-11 items-center justify-between gap-3">
         <Eyebrow>
           Spot the Fake · Case {index + 1} of {total}
         </Eyebrow>
@@ -257,14 +259,17 @@ function EvidenceRow({ row, c, open, instant, onOpen }: { row: (typeof ROWS)[num
       </div>
 
       {open && (
-        <Expand instant={instant} className={cx("grid gap-2 pt-3 sm:gap-4", colsFor(c))}>
+        <Expand instant={instant} className={cx("grid gap-2 pt-3 sm:gap-4", smColsFor(c))}>
           {c.tokens.map((t, i) => (
             <div
               key={t.label}
-              className="animate-fade rounded-[var(--radius-control)] bg-ivory-100 px-2 py-3 text-center sm:px-4"
+              className="flex animate-fade items-center gap-3 rounded-[var(--radius-control)] bg-ivory-100 px-4 py-3 sm:block sm:text-center"
               style={{ animationDelay: `${i * 60}ms` }}
             >
-              <Cell row={row.id} t={t} money={money} maxLiquidity={maxLiquidity} animate={!instant} order={i} />
+              <span className="w-[4.5rem] shrink-0 text-[12px] font-medium uppercase tracking-[0.12em] text-ink-600 sm:hidden">{t.label}</span>
+              <div className="min-w-0 flex-1">
+                <Cell row={row.id} t={t} money={money} maxLiquidity={maxLiquidity} animate={!instant} order={i} />
+              </div>
             </div>
           ))}
         </Expand>
@@ -536,7 +541,7 @@ function Cell({
       const a = ageFrom(t.oldestPoolCreatedAt);
       return a ? (
         <span className={cx("block", animate && "animate-rise")} style={animate ? { animationDelay: `${order * 80}ms` } : undefined}>
-          <span className="block font-serif text-[19px] text-ink-900 sm:text-[22px]">{a.label}</span>
+          <span className="font-serif text-[19px] text-ink-900 sm:block sm:text-[22px]">{a.label}</span>{" "}
           <span className="text-[12px] text-ink-600">ago</span>
         </span>
       ) : (
