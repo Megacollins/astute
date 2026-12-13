@@ -58,6 +58,10 @@
   --animate-page: page 260ms var(--ease-calm);
   --animate-dim: dim 500ms var(--ease-calm) both;
   --animate-grow-from: grow-from 700ms var(--ease-calm) 200ms both;
+  --animate-typing: typing 1s ease-in-out infinite;
+  --animate-caret: caret 1s steps(1) 3;
+  --animate-place: place 700ms var(--ease-calm) both;
+  --animate-glide: glide 420ms var(--ease-calm) both;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(8px); }
@@ -115,6 +119,24 @@
   /* Progress that grows from where it was last seen. */
   @keyframes grow-from {
     from { transform: scaleX(var(--from, 0)); }
+  }
+  /* Someone writing: three dots breathing in turn. */
+  @keyframes typing {
+    0%, 100% { opacity: 0.3; transform: none; }
+    40% { opacity: 1; transform: translateY(-2px); }
+  }
+  @keyframes caret {
+    50% { opacity: 0; }
+  }
+  /* A dot moving from "now" to its place on a timeline. */
+  @keyframes place {
+    from { left: 100%; opacity: 0; }
+    30% { opacity: 1; }
+  }
+  /* Something sliding into a slot to be compared. */
+  @keyframes glide {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
   }
   @keyframes dim {
     to { opacity: 0.45; }

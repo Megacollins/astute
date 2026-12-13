@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Count } from "@/components/count";
 import { Expand } from "@/components/motion";
+import { SkipOpening, Typed, Typing, useOpening } from "@/components/opening";
 import { useMarket } from "@/components/providers";
 import { Address, Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, Spinner, Steps, TokenAvatar, cx } from "@/components/ui";
 import { ageFrom, formatDate, formatTokenAmount } from "@/lib/format";
@@ -75,17 +76,31 @@ export function SpotTheFake() {
 
 function CaseView({ deck, c, index, total, onDone }: { deck: SpotDeck; c: SpotCase; index: number; total: number; onDone: (r: Result) => void }) {
   const [opened, setOpened] = useState<Set<RowId>>(new Set());
+  // Addresses the learner has placed against Coingecko's listing, in the order they did it.
+  const [compared, setCompared] = useState<string[]>([]);
+  // Everything found so far, in the order it was found.
+  const [found, setFound] = useState<string[]>([]);
   const [choice, setChoice] = useState<string | null>(null);
   const [checkedBeforeChoice, setCheckedBeforeChoice] = useState(false);
   const outcomeRef = useRef<HTMLDivElement>(null);
+  const { phase, done: ready, skip } = useOpening([800, 1700, 2300 + c.symbol.length * 90]);
 
   const chosen = c.tokens.find((t) => t.label === choice) ?? null;
   const genuine = c.tokens.find((t) => t.genuine)!;
 
-  const open = (id: RowId) => setOpened((s) => new Set(s).add(id));
+  const note = (id: string) => setFound((f) => (f.includes(id) ? f : [...f, id]));
+  const open = (id: RowId) => {
+    setOpened((s) => new Set(s).add(id));
+    note(id);
+  };
+  const place = (label: string) => {
+    setCompared((s) => (s.includes(label) ? [...s.filter((x) => x !== label), label] : [...s, label]));
+    setOpened((s) => new Set(s).add("address"));
+    note(`cmp:${label}`);
+  };
 
   const choose = (label: string) => {
-    setCheckedBeforeChoice(opened.has("address"));
+    setCheckedBeforeChoice(compared.length > 0);
     setChoice(label);
     setOpened(new Set(ROWS.map((r) => r.id)));
     setTimeout(() => outcomeRef.current?.scrollIntoView({ behavior: scrollStyle(), block: "start" }), 120);
@@ -93,41 +108,61 @@ function CaseView({ deck, c, index, total, onDone }: { deck: SpotDeck; c: SpotCa
 
   return (
     <div className="pt-8 sm:pt-12">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex min-h-11 items-center justify-between gap-4">
         <Eyebrow>
           Spot the Fake · Case {index + 1} of {total}
         </Eyebrow>
-        <Steps index={index} total={total} />
+        {ready ? <Steps index={index} total={total} /> : <SkipOpening onSkip={skip} />}
       </div>
 
-      {/* The prompt, styled as the thing that reached you */}
+      {/* The situation arrives: a message, then a search in your wallet */}
       <section className="mt-6 grid gap-6 sm:grid-cols-[1fr_1fr] sm:items-end">
         <figure className="animate-rise">
           <figcaption className="text-[14px] text-ink-600">{c.scenario.from}</figcaption>
-          <blockquote className="mt-2 border-l-2 border-sage-300 pl-5 font-serif text-[24px] leading-snug text-ink-900 italic sm:text-[28px]">
-            “{c.scenario.message}”
+          <blockquote className="mt-2 min-h-[2.6em] border-l-2 border-sage-300 pl-5 font-serif text-[24px] leading-snug text-ink-900 italic sm:text-[28px]">
+            {phase >= 1 ? <span className="block animate-fade">“{c.scenario.message}”</span> : <Typing className="h-[1.3em]" />}
           </blockquote>
         </figure>
-        <p className="animate-rise text-[19px] text-ink-700 [animation-delay:80ms]">{c.scenario.ask}</p>
+        <div className="min-h-[6.5rem]">
+          {phase >= 2 && (
+            <div className="animate-rise">
+              <p className="text-[13px] text-ink-600">Your wallet&apos;s token search</p>
+              <div className="mt-1.5 flex min-h-12 items-center gap-3 rounded-full bg-white/80 px-4 ring-1 ring-ivory-300">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className="shrink-0 text-ink-400">
+                  <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M11 11 L14.5 14.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+                <Typed text={c.symbol} className="font-medium text-ink-900" />
+              </div>
+            </div>
+          )}
+          {phase >= 3 && <p className="mt-3 animate-rise text-[19px] text-ink-700">{c.scenario.ask}</p>}
+        </div>
       </section>
 
-      {/* The evidence board */}
-      <section className="mt-10 animate-rise [animation-delay:140ms]" aria-label="Evidence board">
+      {/* The evidence board: nothing opens until you open it */}
+      {ready && (
+      <section className="mt-10 animate-rise" aria-label="Evidence board">
         <div className={cx("grid gap-2 sm:gap-4", colsFor(c))}>
-          {c.tokens.map((t) => (
-            <TokenHeader key={t.label} t={t} chosen={choice === t.label} revealed={!!choice} />
+          {c.tokens.map((t, i) => (
+            <TokenHeader key={t.label} t={t} chosen={choice === t.label} revealed={!!choice} order={i} />
           ))}
         </div>
 
         <div className="mt-4 divide-y divide-ivory-200 overflow-hidden rounded-[var(--radius-panel)] bg-white/60 ring-1 ring-ivory-200">
-          {ROWS.map((row) => (
-            <EvidenceRow key={row.id} row={row} c={c} open={opened.has(row.id)} instant={!!choice} onOpen={() => open(row.id)} />
-          ))}
+          {ROWS.map((row) =>
+            row.id === "address" ? (
+              <IdentityCheck key={row.id} row={row} c={c} compared={compared} decided={!!choice} onPlace={place} />
+            ) : (
+              <EvidenceRow key={row.id} row={row} c={c} open={opened.has(row.id)} instant={!!choice} onOpen={() => open(row.id)} />
+            ),
+          )}
         </div>
 
         {!choice && (
           <div className="mt-6">
-            <p className="text-[15px] text-ink-600">Open as much evidence as you like, then decide.</p>
+            <Findings c={c} found={found} />
+            <p className="mt-6 text-[15px] text-ink-600">Open as much evidence as you like, then decide.</p>
             <div className={cx("mt-3 grid gap-2 sm:gap-4", colsFor(c))}>
               {c.tokens.map((t) => (
                 <Button key={t.label} variant="secondary" onClick={() => choose(t.label)} className="px-2 sm:px-5">
@@ -145,6 +180,7 @@ function CaseView({ deck, c, index, total, onDone }: { deck: SpotDeck; c: SpotCa
           snapshot={deck.source === "snapshot"}
         />
       </section>
+      )}
 
       <div ref={outcomeRef} className="scroll-mt-24">
         {chosen && (
@@ -162,11 +198,12 @@ function CaseView({ deck, c, index, total, onDone }: { deck: SpotDeck; c: SpotCa
   );
 }
 
-function TokenHeader({ t, chosen, revealed }: { t: SpotToken; chosen: boolean; revealed: boolean }) {
+function TokenHeader({ t, chosen, revealed, order }: { t: SpotToken; chosen: boolean; revealed: boolean; order: number }) {
   return (
     <div
+      style={{ animationDelay: `${order * 90}ms` }}
       className={cx(
-        "flex flex-col items-center gap-2 rounded-[var(--radius-panel)] px-1 py-4 text-center transition-[background-color,box-shadow,opacity] duration-500 sm:px-4",
+        "flex animate-rise flex-col items-center gap-2 rounded-[var(--radius-panel)] px-1 py-4 text-center transition-[background-color,box-shadow,opacity] duration-500 sm:px-4",
         chosen ? "bg-sage-100 ring-2 ring-forest-700" : revealed && t.genuine ? "bg-white/80 ring-2 ring-forest-700/40" : "bg-white/60 ring-1 ring-ivory-200",
         revealed && !t.genuine && !chosen && "opacity-60",
       )}
@@ -211,7 +248,7 @@ function EvidenceRow({ row, c, open, instant, onOpen }: { row: (typeof ROWS)[num
         )}
       </div>
 
-      {open && row.id !== "address" && (
+      {open && (
         <Expand instant={instant} className={cx("grid gap-2 pt-3 sm:gap-4", colsFor(c))}>
           {c.tokens.map((t, i) => (
             <div
@@ -225,44 +262,230 @@ function EvidenceRow({ row, c, open, instant, onOpen }: { row: (typeof ROWS)[num
         </Expand>
       )}
 
-      {open && row.id === "address" && (
-        <Expand instant={instant} className="pt-4">
+      {open && row.id === "age" && <AgeTimeline tokens={c.tokens} animate={!instant} />}
+    </div>
+  );
+}
+
+/* ───────────────────────── The identity check: you place each address yourself ───────────────────────── */
+
+function IdentityCheck({
+  row,
+  c,
+  compared,
+  decided,
+  onPlace,
+}: {
+  row: (typeof ROWS)[number];
+  c: SpotCase;
+  compared: string[];
+  decided: boolean;
+  onPlace: (label: string) => void;
+}) {
+  const official = c.official.address;
+  const placed = compared[compared.length - 1] ?? null;
+  const t = c.tokens.find((x) => x.label === placed) ?? null;
+  const same = t?.address === official;
+
+  return (
+    <div className="bg-sage-50 px-4 py-4 sm:px-6">
+      <h3 className="font-sans text-[16px] font-medium text-forest-800">{row.title}</h3>
+      <p className="mt-0.5 text-[14px] leading-snug text-ink-600">{row.hint}</p>
+
+      {decided ? (
+        <AllCompared c={c} />
+      ) : (
+        <div className="pt-4">
           <div className="rounded-[var(--radius-control)] bg-white px-4 py-3 ring-1 ring-sage-200">
             <p className="text-[13px] text-ink-600">Coingecko lists {c.coinName}&apos;s Solana address as</p>
-            <Address value={c.official.address} trace={!instant} className="mt-1" />
-          </div>
-          <ul className="mt-3 grid gap-2">
-            {c.tokens.map((t, i) => {
-              const same = t.address === c.official.address;
-              const settle = instant ? undefined : { animationDelay: `${700 + i * 120}ms` };
-              return (
-                <li key={t.label} className="rounded-[var(--radius-control)] bg-white/70 px-4 py-3 ring-1 ring-ivory-200">
+            <Address value={official} className="mt-1" />
+            <div className="mt-3 border-t border-dashed border-sage-300 pt-3">
+              {t ? (
+                <div key={`${t.label}:${compared.length}`} className="animate-glide">
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <p className="text-[13px] font-medium text-ink-900">{t.label}</p>
+                    <p className="text-[13px] text-ink-600">{t.label}&apos;s address, lined up underneath</p>
                     <span
-                      style={settle}
                       className={cx(
-                        "rounded-full px-2.5 py-0.5 text-[12px] font-medium",
-                        !instant && "animate-rise",
+                        "animate-rise rounded-full px-2.5 py-0.5 text-[12px] font-medium [animation-delay:700ms]",
                         same ? "bg-forest-700 text-ivory-50" : "bg-coral-50 text-coral-700",
                       )}
                     >
                       {same ? "Matches" : "Different"}
                     </span>
                   </div>
-                  <Address value={t.address} against={c.official.address} trace={!instant} className="mt-1" />
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-[12px] text-ink-600">
-                    <span>{!same && t.coingeckoCoinId ? "Has its own, separate listing" : same ? "Every character matches" : "Not the address Coingecko lists"}</span>
-                    <Address value={t.address} compact link className="text-[12px]" />
-                  </div>
-                </li>
+                  <Address value={t.address} against={official} trace className="mt-1" />
+                  <p className="mt-1 text-[12px] text-ink-600">
+                    {same ? "Every character matches." : `${differences(t.address, official).size} characters differ.`}
+                  </p>
+                </div>
+              ) : (
+                <p className="flex min-h-[4.5rem] items-center text-[14px] text-ink-600">Tap a token below to place its address here, under Coingecko&apos;s.</p>
+              )}
+            </div>
+          </div>
+          <div className={cx("mt-3 grid gap-2 sm:gap-3", colsFor(c))}>
+            {c.tokens.map((tok) => {
+              const done = compared.includes(tok.label);
+              const match = tok.address === official;
+              return (
+                <button
+                  key={tok.label}
+                  type="button"
+                  onClick={() => onPlace(tok.label)}
+                  aria-pressed={placed === tok.label}
+                  aria-label={`Place ${tok.label}`}
+                  className={cx(
+                    "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-control)] px-2 py-2 text-center transition-[background-color,box-shadow,scale] duration-200 active:scale-[0.97]",
+                    placed === tok.label ? "bg-white ring-2 ring-forest-700" : "bg-white/70 ring-1 ring-ivory-300 hover:ring-sage-300",
+                  )}
+                >
+                  <span className="text-[13px] font-medium text-ink-900">Place {tok.label.replace("Token ", "")}</span>
+                  <span className="font-mono text-[12px] text-ink-600">
+                    {tok.address.slice(0, 4)}…{tok.address.slice(-4)}
+                  </span>
+                  {done && (
+                    <span className={cx("animate-fade text-[11px] font-medium", match ? "text-forest-700" : "text-coral-700")}>{match ? "Matches" : "Different"}</span>
+                  )}
+                </button>
               );
             })}
-          </ul>
-        </Expand>
+          </div>
+        </div>
       )}
     </div>
   );
+}
+
+/** After the decision, every address side by side, for reference. */
+function AllCompared({ c }: { c: SpotCase }) {
+  return (
+    <div className="pt-4">
+      <div className="rounded-[var(--radius-control)] bg-white px-4 py-3 ring-1 ring-sage-200">
+        <p className="text-[13px] text-ink-600">Coingecko lists {c.coinName}&apos;s Solana address as</p>
+        <Address value={c.official.address} className="mt-1" />
+      </div>
+      <ul className="mt-3 grid gap-2">
+        {c.tokens.map((t) => {
+          const same = t.address === c.official.address;
+          return (
+            <li key={t.label} className="rounded-[var(--radius-control)] bg-white/70 px-4 py-3 ring-1 ring-ivory-200">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <p className="text-[13px] font-medium text-ink-900">{t.label}</p>
+                <span className={cx("rounded-full px-2.5 py-0.5 text-[12px] font-medium", same ? "bg-forest-700 text-ivory-50" : "bg-coral-50 text-coral-700")}>
+                  {same ? "Matches" : "Different"}
+                </span>
+              </div>
+              <Address value={t.address} against={c.official.address} className="mt-1" />
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-[12px] text-ink-600">
+                <span>{!same && t.coingeckoCoinId ? "Has its own, separate listing" : same ? "Every character matches" : "Not the address Coingecko lists"}</span>
+                <Address value={t.address} compact link className="text-[12px]" />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Each token's oldest busy pool, placed on one line that ends at today. */
+function AgeTimeline({ tokens, animate }: { tokens: SpotToken[]; animate: boolean }) {
+  const [now] = useState(() => Date.now());
+  const pts = tokens
+    .map((t) => ({ t, days: t.oldestPoolCreatedAt ? (now - Date.parse(t.oldestPoolCreatedAt)) / 864e5 : NaN }))
+    .filter((p) => Number.isFinite(p.days) && p.days >= 0);
+  if (pts.length < 2) return null;
+  const oldest = pts.reduce((a, b) => (b.days > a.days ? b : a));
+  const max = Math.max(oldest.days, 1);
+  // A stretched (logarithmic) scale, so hours and years both fit on a phone.
+  const x = (d: number) => (1 - Math.log10(1 + d) / Math.log10(1 + max)) * 100;
+  return (
+    <div className="pt-4" aria-hidden>
+      <div className="relative mx-4 h-12">
+        <div className="absolute inset-x-0 top-[30px] h-px bg-ink-400/40" />
+        <span className="absolute top-[26px] right-0 size-2 translate-x-1/2 rounded-full bg-ink-400" />
+        {pts.map((p, i) => (
+          <span
+            key={p.t.label}
+            className={cx("absolute top-0 flex -translate-x-1/2 flex-col items-center", animate && "animate-place")}
+            style={{ left: `${x(p.days)}%`, animationDelay: `${150 + i * 120}ms` }}
+          >
+            <span className="text-[12px] font-medium text-ink-700">{p.t.label.replace("Token ", "")}</span>
+            <span className={cx("mt-1.5 size-3 rounded-full ring-2 ring-ivory-50", p.t === oldest.t ? "bg-forest-700" : "bg-sage-600")} />
+          </span>
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-[12px] text-ink-600">
+        <span>{ageFrom(oldest.t.oldestPoolCreatedAt)?.label} ago</span>
+        <span>Now</span>
+      </div>
+      <p className="mt-0.5 text-[12px] text-ink-600">Stretched scale: recent days get more room.</p>
+    </div>
+  );
+}
+
+/* ───────────────────────── Findings: what you've discovered so far ───────────────────────── */
+
+function Findings({ c, found }: { c: SpotCase; found: string[] }) {
+  const { money } = useMarket();
+  const lines = found.map((id) => ({ id, text: describeFinding(id, c, money) })).filter((l): l is { id: string; text: string } => !!l.text);
+  return (
+    <div className="rounded-[var(--radius-panel)] bg-white/50 p-4 ring-1 ring-ivory-200 sm:p-5" aria-live="polite">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-ink-600">Your findings</p>
+        <p className="tabular text-[13px] text-ink-600">{lines.length ? `${lines.length} so far` : "None yet"}</p>
+      </div>
+      {lines.length === 0 ? (
+        <p className="mt-2 text-[15px] text-ink-600">What you open above collects here.</p>
+      ) : (
+        <ul className="mt-3 grid gap-2">
+          {lines.map((l) => (
+            <li key={l.id} className="flex animate-rise gap-3 text-[15px] leading-snug text-ink-800">
+              <span aria-hidden className={cx("mt-[7px] size-1.5 shrink-0 rounded-full", l.id.startsWith("cmp:") ? "bg-forest-700" : "bg-sage-600")} />
+              <span>{l.text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 text-[13px] text-ink-600">Clues help you judge. Only a matching address shows which token is {c.coinName}.</p>
+    </div>
+  );
+}
+
+function describeFinding(id: string, c: SpotCase, money: (n: number) => string): string | null {
+  const L = (t: SpotToken) => t.label;
+  if (id.startsWith("cmp:")) {
+    const t = c.tokens.find((x) => x.label === id.slice(4));
+    if (!t) return null;
+    return t.address === c.official.address
+      ? `${L(t)}'s address matches Coingecko's listing, every character.`
+      : `${L(t)}'s address is different from Coingecko's listing (${differences(t.address, c.official.address).size} characters differ).`;
+  }
+  if (id === "liquidity") {
+    const w = c.tokens.filter((t) => t.liquidityUsd !== null).sort((a, b) => b.liquidityUsd! - a.liquidityUsd!);
+    if (!w.length) return "No liquidity figures available.";
+    if (w.length === 1) return `Only ${L(w[0])} reports liquidity: ${money(w[0].liquidityUsd!)}.`;
+    return `Deepest pools: ${L(w[0])}, ${money(w[0].liquidityUsd!)}. Thinnest: ${L(w.at(-1)!)}, ${money(w.at(-1)!.liquidityUsd!)}.`;
+  }
+  if (id === "age") {
+    const w = c.tokens.filter((t) => ageFrom(t.oldestPoolCreatedAt)).sort((a, b) => Date.parse(a.oldestPoolCreatedAt!) - Date.parse(b.oldestPoolCreatedAt!));
+    if (w.length < 2) return w.length ? `${L(w[0])}'s oldest busy pool opened ${ageFrom(w[0].oldestPoolCreatedAt)!.label} ago.` : "No pool ages available.";
+    return `Oldest pool: ${L(w[0])}, ${ageFrom(w[0].oldestPoolCreatedAt)!.label} ago. Newest: ${L(w.at(-1)!)}, ${ageFrom(w.at(-1)!.oldestPoolCreatedAt)!.label} ago.`;
+  }
+  if (id === "holders") {
+    const w = c.tokens.filter((t) => t.holdersCount !== null).sort((a, b) => b.holdersCount! - a.holdersCount!);
+    if (!w.length) return "No holder counts available.";
+    if (w.length === 1) return `Only ${L(w[0])} reports holders: ${formatTokenAmount(w[0].holdersCount!)}.`;
+    return `Most holders: ${L(w[0])}, ${formatTokenAmount(w[0].holdersCount!)}. Fewest: ${L(w.at(-1)!)}, ${formatTokenAmount(w.at(-1)!.holdersCount!)}.`;
+  }
+  if (id === "mint") {
+    const yes = c.tokens.filter((t) => describeAuthority(t.mintAuthority).startsWith("Yes"));
+    const unknown = c.tokens.filter((t) => describeAuthority(t.mintAuthority) === "Not reported");
+    if (yes.length) return `More can still be created of ${yes.map(L).join(" and ")}.`;
+    if (unknown.length === c.tokens.length) return "Whether more can be created isn't reported.";
+    return `No one can create more of ${c.tokens.filter((t) => !unknown.includes(t)).map(L).join(" or ")}.`;
+  }
+  return null;
 }
 
 function Cell({
@@ -467,6 +690,7 @@ function Outcome({
                   : `Jupiter found a way to buy it but no way to sell it back. Your money would be stuck in a token that isn't ${c.coinName}.`
                 : `The buyer's “${c.symbol}” is not ${c.coinName}. You'd have posted your phone for ${loss.sellable ? money(loss.back) : "tokens nobody will buy"}.`}
             </p>
+            {chosen.liquidityUsd !== null && <PoolFact t={chosen} usd={cons.kind === "buy" ? cons.usd : null} money={money} />}
           </>
         )}
 
@@ -490,6 +714,18 @@ function Outcome({
         {exit?.source && <p className="mt-4 text-[13px] text-ink-600">Quote from Jupiter · {formatDate(exit.asOf)}. Nothing was swapped.</p>}
       </Panel>
     </section>
+  );
+}
+
+/** How small the copy really is, from its own pool figures. */
+function PoolFact({ t, usd, money }: { t: SpotToken; usd: number | null; money: (n: number) => string }) {
+  const liq = t.liquidityUsd!;
+  const share = usd !== null && liq > 0 ? usd / liq : null;
+  return (
+    <p className="mt-3 max-w-[58ch] animate-rise rounded-[var(--radius-control)] bg-white/70 p-4 text-ink-800 ring-1 ring-coral-100 [animation-delay:400ms]">
+      {t.label}&apos;s pools hold <b className="tabular font-medium">{money(liq)}</b> in total.
+      {share !== null && (share >= 1 ? ` Your ${money(usd!)} is more than everything in them.` : ` Your ${money(usd!)} would be ${share < 0.01 ? "under 1%" : `${Math.round(share * 100)}%`} of all the money in them.`)}
+    </p>
   );
 }
 
