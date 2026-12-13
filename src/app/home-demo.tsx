@@ -41,8 +41,6 @@ export function HeroDemo() {
   const [run, setRun] = useState(0);
   const [reduced] = useState(() => prefersReduced());
   const box = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<{ h: number; grow: boolean } | null>(null);
   const timers = useRef<number[]>([]);
   const at = useRef(0);
 
@@ -70,16 +68,6 @@ export function HeroDemo() {
     setRun((r) => r + 1);
     play(0);
   };
-
-  // The card is as tall as the beat on screen, easing between beats, so it never shows an empty area.
-  useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    // Growing eases open; shrinking is immediate, so there's never a gap under a shorter beat.
-    const ro = new ResizeObserver(() => setSize((s) => ({ h: el.offsetHeight, grow: s !== null && el.offsetHeight > s.h })));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [deck, reduced]);
 
   // Plays while a fair part of it is on screen, and picks up where it paused. "Fair" is a third of
   // the card or 160px, whichever is less, so a tall card on a short phone screen still starts.
@@ -148,12 +136,10 @@ export function HeroDemo() {
                 </span>
               ))}
             </div>
-            <div
-              className={cx("relative mt-4 overflow-hidden", size?.grow && "transition-[height] duration-500 ease-[var(--ease-calm)]")}
-              style={size === null ? undefined : { height: size.h }}
-              aria-live="polite"
-            >
-              <div key={run} ref={stage}>
+            {/* The card takes the height of the beat on screen, so it never shows an empty area; each
+                beat's content fades and rises in on its own. */}
+            <div className="relative mt-4" aria-live="polite">
+              <div key={run}>
                 {phase < 5 && <SceneMessage c={c} wrong={wrong} phase={phase} />}
                 {phase >= 5 && phase < 9 && <SceneEvidence c={c} t={wrong} phase={phase} usd={usd} money={money} />}
                 {phase >= 9 && phase < 12 && <SceneRewind c={c} wrong={wrong} genuine={genuine} phase={phase} />}
