@@ -41,6 +41,8 @@ export function HeroDemo() {
   const [run, setRun] = useState(0);
   const [reduced] = useState(() => prefersReduced());
   const box = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ h: number; grow: boolean } | null>(null);
   const timers = useRef<number[]>([]);
   const at = useRef(0);
 
@@ -69,11 +71,35 @@ export function HeroDemo() {
     play(0);
   };
 
-  // Plays only while on screen, and picks up where it paused.
+  // The card is as tall as the beat on screen, easing between beats, so it never shows an empty area.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    // Growing eases open; shrinking is immediate, so there's never a gap under a shorter beat.
+    const ro = new ResizeObserver(() => setSize((s) => ({ h: el.offsetHeight, grow: s !== null && el.offsetHeight > s.h })));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [deck, reduced]);
+
+  // Plays while a fair part of it is on screen, and picks up where it paused. "Fair" is a third of
+  // the card or 160px, whichever is less, so a tall card on a short phone screen still starts.
   useEffect(() => {
     const el = box.current;
     if (!deck || !el || reduced) return;
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? at.current < END && play(at.current) : stop()), { threshold: 0.3 });
+    let playing = false;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const seen = e.isIntersecting && e.intersectionRect.height >= Math.min(e.boundingClientRect.height / 3, 160);
+        if (seen && !playing && at.current < END) {
+          playing = true;
+          play(at.current);
+        } else if (!seen && playing) {
+          playing = false;
+          stop();
+        }
+      },
+      { threshold: [0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1] },
+    );
     io.observe(el);
     return () => {
       io.disconnect();
@@ -122,11 +148,17 @@ export function HeroDemo() {
                 </span>
               ))}
             </div>
-            <div key={run} className="relative mt-4 h-[430px] overflow-hidden" aria-live="polite">
-              {phase < 5 && <SceneMessage c={c} wrong={wrong} phase={phase} />}
-              {phase >= 5 && phase < 9 && <SceneEvidence c={c} t={wrong} phase={phase} usd={usd} money={money} />}
-              {phase >= 9 && phase < 12 && <SceneRewind c={c} wrong={wrong} genuine={genuine} phase={phase} />}
-              {phase >= 12 && <SceneEnd usd={usd} money={money} />}
+            <div
+              className={cx("relative mt-4 overflow-hidden", size?.grow && "transition-[height] duration-500 ease-[var(--ease-calm)]")}
+              style={size === null ? undefined : { height: size.h }}
+              aria-live="polite"
+            >
+              <div key={run} ref={stage}>
+                {phase < 5 && <SceneMessage c={c} wrong={wrong} phase={phase} />}
+                {phase >= 5 && phase < 9 && <SceneEvidence c={c} t={wrong} phase={phase} usd={usd} money={money} />}
+                {phase >= 9 && phase < 12 && <SceneRewind c={c} wrong={wrong} genuine={genuine} phase={phase} />}
+                {phase >= 12 && <SceneEnd usd={usd} money={money} />}
+              </div>
             </div>
           </>
         )}
@@ -135,6 +167,9 @@ export function HeroDemo() {
         <p className="text-[12px] text-ink-600">A real case, played out. In the mission, you open each clue yourself.</p>
         <Attribution className="text-[12px]" asOf={deck?.asOf} snapshot={deck?.source === "snapshot"} />
       </div>
+      <Button href="/learn/spot-the-fake" variant="secondary" className="mt-4 w-full sm:w-auto">
+        Learn to tell them apart <span aria-hidden>→</span>
+      </Button>
     </div>
   );
 }
@@ -286,7 +321,7 @@ function SceneRewind({ c, wrong, genuine, phase }: { c: SpotCase; wrong: SpotTok
 
 function SceneEnd({ usd, money }: { usd: number; money: (n: number) => string }) {
   return (
-    <div className="flex h-full animate-fade flex-col items-start justify-center">
+    <div className="flex animate-fade flex-col items-start py-4">
       <p className="font-serif text-[34px] leading-[1.1] text-ink-900">
         One check.
         <br />

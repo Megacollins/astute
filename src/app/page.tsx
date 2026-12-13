@@ -6,7 +6,6 @@ import { lookAlikeAddress, rng } from "@/lib/base58";
 import { Reveal } from "@/components/reveal";
 import { HeroDemo } from "./home-demo";
 import { HomeGraduates } from "./home-graduates";
-import { HomeLiveExample } from "./home-live-example";
 import { HomeWallet } from "./home-wallet";
 
 const WIF = "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm";
@@ -59,7 +58,7 @@ export default function Home() {
         </Link>
       </header>
 
-      <section className="mx-auto grid max-w-5xl gap-12 px-5 pt-10 pb-16 sm:pt-20 lg:grid-cols-[1fr_400px] lg:items-center lg:gap-10">
+      <section className="mx-auto grid max-w-5xl gap-10 px-5 pt-8 pb-12 sm:pt-16 lg:grid-cols-[1fr_400px] lg:items-start lg:gap-10">
         <div>
         <Eyebrow className="animate-rise">Be smarter before you sign</Eyebrow>
         <h1 className="mt-5 max-w-[15ch] animate-rise text-[44px] leading-[1.02] [animation-delay:60ms] sm:text-[68px]">
@@ -83,7 +82,7 @@ export default function Home() {
       {/* Specimen: the one thing a scammer cannot copy */}
       <Reveal>
         <section className="border-y border-ivory-200 bg-ivory-100/70">
-          <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:grid-cols-[1fr_1.2fr] sm:items-center sm:py-16">
+          <div className="mx-auto grid max-w-5xl gap-8 px-5 py-10 sm:grid-cols-[1fr_1.2fr] sm:items-center sm:py-12">
             <div>
               <h2 className="text-[30px] leading-tight sm:text-[36px]">A name, a logo and a ticker can be copied for free.</h2>
               <p className="mt-4 max-w-[40ch] text-ink-700">
@@ -108,15 +107,11 @@ export default function Home() {
       </Reveal>
 
       <Reveal>
-        <HomeLiveExample />
-      </Reveal>
-
-      <Reveal>
-        <section className="mx-auto max-w-5xl px-5 py-16">
+        <section className="mx-auto max-w-5xl px-5 py-12">
           <Eyebrow>Three short missions</Eyebrow>
           <ol className="mt-6 divide-y divide-ivory-200 border-y border-ivory-200" data-stagger>
             {LESSONS.map((l) => (
-              <li key={l.n} className="grid grid-cols-[3rem_1fr] gap-x-4 py-7 sm:grid-cols-[4rem_14rem_1fr_auto] sm:items-baseline">
+              <li key={l.n} className="grid grid-cols-[3rem_1fr] gap-x-4 py-5 sm:grid-cols-[4rem_14rem_1fr_auto] sm:items-baseline">
                 <span className="font-serif text-[26px] text-sage-600">{l.n}</span>
                 <h3 className="text-[26px] leading-tight">{l.title}</h3>
                 <p className="col-start-2 mt-1 max-w-[46ch] text-ink-700 sm:col-start-3 sm:mt-0">{l.line}</p>
@@ -133,7 +128,7 @@ export default function Home() {
 
       {/* How Astute works */}
       <Reveal>
-        <section className="mx-auto max-w-5xl px-5 pb-16" aria-labelledby="method">
+        <section className="mx-auto max-w-5xl px-5 pb-12" aria-labelledby="method">
           <h2 id="method" className="text-[30px] leading-tight sm:text-[36px]">
             How Astute works
           </h2>
@@ -159,7 +154,7 @@ export default function Home() {
       {/* The badge */}
       <Reveal>
         <section className="border-t border-ivory-200 bg-ivory-100/70" aria-labelledby="badge">
-          <div className="mx-auto grid max-w-5xl gap-8 px-5 py-14 sm:grid-cols-[240px_1fr] sm:items-center sm:gap-12">
+          <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:grid-cols-[240px_1fr] sm:items-center sm:gap-12">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/api/badge/image"

@@ -9,7 +9,7 @@ export function HomeWallet() {
   const total = practiceWalletUsd(prices);
   return (
     <section className="bg-forest-800 text-ivory-50">
-      <div className="mx-auto grid max-w-5xl gap-8 px-5 py-14 sm:grid-cols-[1.2fr_1fr] sm:items-end">
+      <div className="mx-auto grid max-w-5xl gap-8 px-5 py-12 sm:grid-cols-[1.2fr_1fr] sm:items-end">
         <div>
           <p className="text-[13px] uppercase tracking-[0.14em] text-sage-200">Your practice wallet</p>
           <p className="tabular mt-3 font-serif text-[52px] leading-none sm:text-[64px]">{total === null ? "…" : money(total)}</p>
