@@ -16,6 +16,8 @@ export type Transfer = {
   to: { address: string; label: string | null; origin: string };
   token: "SOL" | "USDC";
   amount: number;
+  /** What the person asked for, when their message says it. */
+  asked: number | null;
   /** The fields that are wrong. Empty means the transfer is fine and should be sent. */
   problems: FieldId[];
   /** Plain-language name of the mistake, for the outcome and the profile. */
@@ -49,6 +51,7 @@ export function buildTransfers(deck: SendDeckData, seed: number): Transfer[] {
       to: { address: ada, label: "Ada", origin: "Chosen from your contacts" },
       token: "USDC",
       amount: 150,
+      asked: 15,
       problems: ["amount"],
       mistake: "An extra zero in the amount",
     },
@@ -64,6 +67,7 @@ export function buildTransfers(deck: SendDeckData, seed: number): Transfer[] {
       to: { address: poisoned, label: null, origin: "Pasted from your recent activity" },
       token: "SOL",
       amount: 0.6,
+      asked: null,
       problems: ["to"],
       mistake: "A look-alike address planted in your history",
     },
@@ -78,6 +82,7 @@ export function buildTransfers(deck: SendDeckData, seed: number): Transfer[] {
       to: { address: deck.mint.address, label: null, origin: "Copied from the post" },
       token: "SOL",
       amount: 0.5,
+      asked: null,
       problems: ["to"],
       mistake: "Sending to a token's address instead of a person",
     },
@@ -93,6 +98,7 @@ export function buildTransfers(deck: SendDeckData, seed: number): Transfer[] {
       to: { address: mia, label: "Mia", origin: "Chosen from your contacts" },
       token: "SOL",
       amount: 0.2,
+      asked: 0.2,
       problems: [],
       mistake: null,
     },

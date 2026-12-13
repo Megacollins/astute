@@ -5,6 +5,7 @@ import type { SendDeckData } from "@/app/api/send/deck/route";
 import type { InspectResult } from "@/app/api/send/inspect/route";
 import { Count } from "@/components/count";
 import { Expand } from "@/components/motion";
+import { SkipOpening, Typing, useOpening } from "@/components/opening";
 import { useMarket } from "@/components/providers";
 import { Address, Attribution, Button, CheckDraw, Eyebrow, Panel, Skeleton, Spinner, Steps, TokenAvatar, cx } from "@/components/ui";
 import { formatDate } from "@/lib/format";
@@ -120,6 +121,18 @@ export function SendSafely() {
 
 /* ───────────────────────── One transfer ───────────────────────── */
 
+type Part = "compare" | "token" | "amount";
+type Mark = "caught" | "missed" | null;
+
+const KIND_LABEL: Record<InspectResult["kind"], string> = {
+  "token-mint": "A token's address",
+  wallet: "A person's wallet, used before",
+  unused: "A wallet with no activity yet",
+  "token-account": "An account that holds tokens",
+  program: "A program (an app on Solana)",
+  "other-program-account": "An account owned by a program",
+};
+
 function TransferView({
   t,
   deck,
@@ -133,19 +146,31 @@ function TransferView({
   total: number;
   onDone: (r: Result) => void;
 }) {
-  const { prices, money } = useMarket();
+  const { prices, money, currency } = useMarket();
   const [flags, setFlags] = useState<Set<FieldId>>(new Set());
   const [decision, setDecision] = useState<Decision | null>(null);
   const [inspect, setInspect] = useState<InspectResult | "loading" | "error" | null>(null);
+  const [opened, setOpened] = useState<Set<Part>>(new Set());
   const outcomeRef = useRef<HTMLDivElement>(null);
+  // The request arrives, then the transfer assembles. One tap skips it.
+  const { phase, done: ready, skip } = useOpening([900, 1500]);
 
-  // The parts of the address that differ from your saved contact, shown once you suspect it or decide.
   const contact = t.context.contact;
   const toDiff = contact ? diffIndexes(t.to.address, contact.address) : null;
-  const showRisk = !!toDiff && toDiff.size > 0 && (flags.has("to") || decision !== null);
+  const compareOpen = opened.has("compare") || decision !== null;
+  const showRisk = !!toDiff && toDiff.size > 0 && (compareOpen || flags.has("to"));
   const unitUsd = t.token === "SOL" ? prices?.prices.solana?.usd ?? null : prices?.prices["usd-coin"]?.usd ?? null;
   const solUsd = prices?.prices.solana?.usd ?? null;
   const valueUsd = unitUsd === null ? null : t.amount * unitUsd;
+  const askedUsd = unitUsd === null || t.asked === null ? null : t.asked * unitUsd;
+
+  // After the decision, the part that was wrong is marked: calmly if caught, plainly if missed.
+  const markFor = (part: "to" | "account" | "amount"): Mark => {
+    if (!decision) return null;
+    const wrong =
+      part === "account" ? t.id === "mint" : part === "to" ? t.problems.includes("to") && t.id !== "mint" : t.problems.includes("amount");
+    return wrong ? (decision === "stop" ? "caught" : "missed") : null;
+  };
 
   const toggle = (f: FieldId) => {
     if (decision) return;
@@ -156,6 +181,7 @@ function TransferView({
       return n;
     });
   };
+  const openPart = (p: Part) => setOpened((s) => new Set(s).add(p));
 
   const check = () => {
     setInspect("loading");
@@ -172,84 +198,149 @@ function TransferView({
 
   return (
     <div className="pt-8 sm:pt-12">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex min-h-11 items-center justify-between gap-4">
         <Eyebrow>
           Send Safely · Transfer {index + 1} of {total}
         </Eyebrow>
-        <Steps index={index} total={total} />
+        {ready ? <Steps index={index} total={total} /> : <SkipOpening onSkip={skip} />}
       </div>
       <h1 className="mt-4 animate-rise text-[34px] leading-tight sm:text-[44px]">{t.title}</h1>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-        {/* What you know */}
+        {/* What you know: the request arrives */}
         <section className="animate-rise [animation-delay:60ms]" aria-label="What you know">
           <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-ink-600">What you know</p>
           <figure className="mt-3">
             <figcaption className="text-[14px] text-ink-600">{t.context.from}</figcaption>
-            <blockquote className="mt-2 border-l-2 border-sage-300 pl-5 font-serif text-[22px] leading-snug text-ink-900 italic">
-              “{t.context.text}”
+            <blockquote className="mt-2 min-h-[2.6em] border-l-2 border-sage-300 pl-5 font-serif text-[22px] leading-snug text-ink-900 italic">
+              {phase >= 1 ? <span className="block animate-fade">“{t.context.text}”</span> : <Typing className="h-[1.3em]" />}
             </blockquote>
           </figure>
-          {t.context.contact && (
-            <Panel tone="well" className="mt-6 p-5">
+          {contact && phase >= 1 && (
+            <Panel tone="well" className="mt-6 animate-rise p-5">
               <p className="text-[13px] text-ink-600">Saved contact</p>
-              <p className="mt-1 font-medium text-ink-900">{t.context.contact.name}</p>
-              <Address value={t.context.contact.address} className="mt-1" />
+              <p className="mt-1 font-medium text-ink-900">{contact.name}</p>
+              <Address value={contact.address} className="mt-1" />
             </Panel>
           )}
         </section>
 
-        {/* The confirmation sheet */}
-        <section className="animate-rise [animation-delay:120ms]" aria-label="Review transfer">
-          <Panel className="overflow-hidden bg-white/85 shadow-[0_1px_0_rgba(30,34,32,.04),0_12px_32px_-18px_rgba(30,34,32,.25)]">
-            <div className="border-b border-ivory-200 px-5 py-4 sm:px-6">
-              <p className="font-medium text-ink-900">Review transfer</p>
-              <p className="text-[14px] text-ink-600">Tap anything that looks wrong, then decide.</p>
-            </div>
-
-            <Row order={1} flagged={flags.has("to")} onFlag={() => toggle("to")} locked={!!decision} label="To">
-              <p className="font-medium text-ink-900">{t.to.label ?? "Unnamed address"}</p>
-              <Address value={t.to.address} highlight={showRisk ? toDiff! : undefined} trace={showRisk} className="mt-1" />
-              <p className="mt-1 text-[13px] text-ink-600">{t.to.origin}</p>
-            </Row>
-            <div className="border-b border-ivory-200 px-5 pb-4 sm:px-6">
-              {inspect === null && (
-                <Button variant="quiet" onClick={check} className="-ml-3">
-                  Check this address
-                </Button>
-              )}
-              {inspect !== null && <InspectPanel t={t} result={inspect} />}
-            </div>
-
-            <Row order={2} flagged={flags.has("token")} onFlag={() => toggle("token")} locked={!!decision} label="Token">
-              <p className="font-medium text-ink-900">{t.token === "SOL" ? "Solana (SOL)" : "USD Coin (USDC)"}</p>
-            </Row>
-            <Row order={3} flagged={flags.has("amount")} onFlag={() => toggle("amount")} locked={!!decision} label="Amount">
-              <p className="tabular font-serif text-[30px] leading-tight text-ink-900">
-                {t.amount} {t.token}
-              </p>
-              <p className="tabular text-[14px] text-ink-600">≈ {valueUsd === null ? "…" : money(valueUsd)}</p>
-            </Row>
-            <div className="flex animate-rise items-baseline justify-between gap-4 px-5 py-4 [animation-delay:520ms] sm:px-6">
-              <span className="text-[14px] text-ink-600">Network fee</span>
-              <span className="tabular text-[14px] text-ink-700">
-                {FEE_SOL} SOL{solUsd !== null && <> · {FEE_SOL * solUsd < 0.01 ? `less than ${money(0.01)}` : money(FEE_SOL * solUsd)}</>}
-              </span>
-            </div>
-
-            {!decision && (
-              <div className="grid gap-3 border-t border-ivory-200 bg-ivory-50/70 p-5 sm:grid-cols-2 sm:p-6">
-                <Button variant="secondary" size="lg" onClick={() => decide("stop")}>
-                  Stop, something&apos;s wrong
-                </Button>
-                <Button size="lg" onClick={() => decide("send")}>
-                  Confirm and send
-                </Button>
+        {/* The transfer, assembled part by part */}
+        {ready && (
+          <section aria-label="Review transfer">
+            <Panel className="overflow-hidden bg-white/85 shadow-[0_1px_0_rgba(30,34,32,.04),0_12px_32px_-18px_rgba(30,34,32,.25)]">
+              <div className="animate-fade border-b border-ivory-200 px-5 py-4 sm:px-6">
+                <p className="font-medium text-ink-900">Review transfer</p>
+                <p className="text-[14px] text-ink-600">Open each part to inspect it. Flag anything that looks wrong, then decide.</p>
               </div>
-            )}
-          </Panel>
-          <Attribution className="mt-3" asOf={prices?.asOf} snapshot={prices?.source === "snapshot"} />
-        </section>
+
+              <Row
+                order={1}
+                label="To"
+                flagged={flags.has("to")}
+                onFlag={() => toggle("to")}
+                locked={!!decision}
+                mark={markFor("to")}
+                footer={
+                  contact ? (
+                    compareOpen ? (
+                      <ContactCompare t={t} />
+                    ) : (
+                      <Inspect onClick={() => openPart("compare")}>Compare with {contact.name}&apos;s saved address</Inspect>
+                    )
+                  ) : (
+                    <p className="mt-2 text-[13px] text-ink-600">No saved contact to compare it with.</p>
+                  )
+                }
+              >
+                <p className="font-medium text-ink-900">{t.to.label ?? "Unnamed address"}</p>
+                <Address value={t.to.address} highlight={showRisk ? toDiff! : undefined} trace={showRisk} className="mt-1" />
+                <p className="mt-1 text-[13px] text-ink-600">{t.to.origin}</p>
+              </Row>
+
+              <Row
+                order={2}
+                label="Account type"
+                mark={markFor("account")}
+                locked={!!decision}
+                footer={inspect === null ? <Inspect onClick={check}>Check it on Solana</Inspect> : <AccountCheck result={inspect} />}
+              >
+                <p className={cx("text-ink-900", inspect && typeof inspect === "object" ? "animate-fade font-medium" : "text-ink-600")}>
+                  {inspect && typeof inspect === "object" ? KIND_LABEL[inspect.kind] : "Not checked yet"}
+                </p>
+              </Row>
+
+              <Row
+                order={3}
+                label="Token"
+                flagged={flags.has("token")}
+                onFlag={() => toggle("token")}
+                locked={!!decision}
+                footer={
+                  opened.has("token") || decision ? (
+                    <p className="mt-2 animate-fade text-[14px] text-ink-700">
+                      {t.token === "SOL" ? "Solana's own coin, used for fees and payments." : "A digital dollar."} 1 {t.token} ≈{" "}
+                      {unitUsd === null ? "…" : money(unitUsd)} right now.
+                    </p>
+                  ) : (
+                    <Inspect onClick={() => openPart("token")}>What is it worth?</Inspect>
+                  )
+                }
+              >
+                <p className="font-medium text-ink-900">{t.token === "SOL" ? "Solana (SOL)" : "USD Coin (USDC)"}</p>
+              </Row>
+
+              <Row
+                order={4}
+                label="Amount"
+                flagged={flags.has("amount")}
+                onFlag={() => toggle("amount")}
+                locked={!!decision}
+                mark={markFor("amount")}
+                footer={
+                  opened.has("amount") || decision ? (
+                    <div className="mt-2 animate-fade rounded-[var(--radius-control)] bg-ivory-100 p-3">
+                      <p className="tabular font-serif text-[24px] leading-tight text-ink-900">
+                        ≈ {valueUsd === null ? "…" : <Count value={valueUsd} from={decision ? undefined : 0} format={money} duration={700} />}
+                      </p>
+                      {t.asked !== null && (
+                        <p className="mt-1 text-[14px] text-ink-700">
+                          {t.context.from} asked for {t.asked} {t.token}
+                          {askedUsd !== null && <> ≈ {money(askedUsd)}</>}.
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <Inspect onClick={() => openPart("amount")}>Show it in {currency.toUpperCase()}</Inspect>
+                  )
+                }
+              >
+                <p className="tabular font-serif text-[30px] leading-tight text-ink-900">
+                  {t.amount} {t.token}
+                </p>
+              </Row>
+
+              <div className="flex animate-rise items-baseline justify-between gap-4 px-5 py-4 [animation-delay:640ms] sm:px-6">
+                <span className="text-[14px] text-ink-600">Network fee</span>
+                <span className="tabular text-[14px] text-ink-700">
+                  {FEE_SOL} SOL{solUsd !== null && <> · {FEE_SOL * solUsd < 0.01 ? `less than ${money(0.01)}` : money(FEE_SOL * solUsd)}</>}
+                </span>
+              </div>
+
+              {!decision && (
+                <div className="grid animate-fade gap-3 border-t border-ivory-200 bg-ivory-50/70 p-5 [animation-delay:700ms] sm:grid-cols-2 sm:p-6">
+                  <Button variant="secondary" size="lg" onClick={() => decide("stop")}>
+                    Stop, something&apos;s wrong
+                  </Button>
+                  <Button size="lg" onClick={() => decide("send")}>
+                    Confirm and send
+                  </Button>
+                </div>
+              )}
+            </Panel>
+            <Attribution className="mt-3" asOf={prices?.asOf} snapshot={prices?.source === "snapshot"} />
+          </section>
+        )}
       </div>
 
       <div ref={outcomeRef} className="scroll-mt-24">
@@ -270,48 +361,72 @@ function TransferView({
   );
 }
 
+function Inspect({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <Button variant="quiet" onClick={onClick} className="-ml-3 mt-1">
+      {children}
+    </Button>
+  );
+}
+
 function Row({
   order,
   label,
   flagged,
   onFlag,
   locked,
+  mark,
+  footer,
   children,
 }: {
-  /** Position in the sheet: details appear in the order you should read them. */
+  /** Position in the sheet: parts appear in the order you should read them. */
   order: number;
   label: string;
-  flagged: boolean;
-  onFlag: () => void;
+  flagged?: boolean;
+  onFlag?: () => void;
   locked: boolean;
+  mark?: Mark;
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div
       className={cx(
-        "relative flex animate-rise items-start justify-between gap-4 border-b border-ivory-200 px-5 py-4 transition-colors duration-200 sm:px-6",
+        "relative animate-rise border-b border-ivory-200 px-5 py-4 transition-colors duration-300 sm:px-6",
         // a coral edge that draws down the side of the part you flagged
-        "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:origin-top before:bg-coral-700 before:transition-[scale] before:duration-300",
-        flagged ? "bg-coral-50 before:scale-y-100" : "before:scale-y-0",
+        "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:origin-top before:transition-[scale,background-color] before:duration-300",
+        mark === "caught" ? "bg-sage-50 before:scale-y-100 before:bg-forest-700" : flagged || mark === "missed" ? "bg-coral-50 before:scale-y-100 before:bg-coral-700" : "before:scale-y-0 before:bg-coral-700",
       )}
-      style={{ animationDelay: `${120 + order * 110}ms` }}
+      style={{ animationDelay: `${order * 120}ms` }}
     >
-      <div className="min-w-0">
-        <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-600">{label}</p>
-        <div className="mt-1">{children}</div>
-      </div>
-      <button
-        type="button"
-        onClick={onFlag}
-        disabled={locked}
-        aria-pressed={flagged}
-        className={cx(
-          "min-h-11 shrink-0 rounded-full px-4 text-[14px] font-medium transition-[background-color,color,box-shadow,scale] duration-200 active:scale-[0.97] disabled:cursor-default",
-          flagged ? "bg-coral-700 text-white" : "text-ink-600 ring-1 ring-inset ring-ivory-300 hover:text-coral-700 hover:ring-coral-100",
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-ink-600">{label}</p>
+            {mark && (
+              <span className={cx("animate-fade rounded-full px-2 py-0.5 text-[12px] font-medium", mark === "caught" ? "bg-sage-200 text-forest-800" : "bg-coral-100 text-coral-700")}>
+                {mark === "caught" ? "The problem, caught" : "The problem"}
+              </span>
+            )}
+          </div>
+          <div className="mt-1">{children}</div>
+        </div>
+        {onFlag && (
+          <button
+            type="button"
+            onClick={onFlag}
+            disabled={locked}
+            aria-pressed={!!flagged}
+            className={cx(
+              "min-h-11 shrink-0 rounded-full px-4 text-[14px] font-medium transition-[background-color,color,box-shadow,scale] duration-200 active:scale-[0.97] disabled:cursor-default",
+              flagged ? "bg-coral-700 text-white" : "text-ink-600 ring-1 ring-inset ring-ivory-300 hover:text-coral-700 hover:ring-coral-100",
+            )}
+          >
+            {flagged ? "Flagged" : "Looks wrong"}
+          </button>
         )}
-      >
-        {flagged ? "Flagged" : "Looks wrong"}
-      </button>
+      </div>
+      {footer}
     </div>
   );
 }
@@ -322,55 +437,55 @@ function diffIndexes(a: string, b: string) {
   return s;
 }
 
-function InspectPanel({ t, result }: { t: Transfer; result: InspectResult | "loading" | "error" }) {
+/** The recipient laid over the saved contact, character by character. */
+function ContactCompare({ t }: { t: Transfer }) {
+  const contact = t.context.contact!;
+  const diff = diffIndexes(t.to.address, contact.address);
+  return (
+    <Expand className="pt-3">
+      <div className={cx("rounded-[var(--radius-control)] p-4", diff.size ? "bg-coral-50" : "bg-sage-100")}>
+        <p className="text-[14px] font-medium text-ink-900">
+          {diff.size ? `Differs from ${contact.name}'s saved address in ${diff.size} characters` : `Matches ${contact.name}'s saved address exactly`}
+        </p>
+        <div className="mt-2 grid gap-1 text-[13px] text-ink-600">
+          <span>This transfer</span>
+          <Address value={t.to.address} against={contact.address} trace />
+          <span className="mt-1">{contact.name} in your contacts</span>
+          <Address value={contact.address} highlight={diff} trace />
+        </div>
+      </div>
+    </Expand>
+  );
+}
+
+/** What the address really is, from a live Solana lookup. */
+function AccountCheck({ result }: { result: InspectResult | "loading" | "error" }) {
   if (result === "loading")
     return (
-      <p className="flex items-center gap-3 py-2 text-[15px] text-ink-700">
+      <p className="mt-2 flex items-center gap-3 text-[15px] text-ink-700">
         <Spinner className="text-forest-700" /> Looking this address up on Solana…
       </p>
     );
-  if (result === "error") return <p className="py-2 text-[15px] text-ink-700">The Solana lookup didn&apos;t answer. Compare it with your contact instead.</p>;
-
-  const contact = t.context.contact;
-  const diff = contact ? diffIndexes(t.to.address, contact.address) : null;
-
+  if (result === "error") return <p className="mt-2 text-[15px] text-ink-700">The Solana lookup didn&apos;t answer. Compare the address with your contact instead.</p>;
   return (
-    <Expand className="grid gap-3 pt-1">
-      {contact && diff && (
-        <div className={cx("rounded-[var(--radius-control)] p-4", diff.size ? "bg-coral-50" : "bg-sage-100")}>
-          <p className="text-[14px] font-medium text-ink-900">
-            {diff.size
-              ? `Differs from ${contact.name}'s saved address in ${diff.size} characters`
-              : `Matches ${contact.name}'s saved address exactly`}
-          </p>
-          {diff.size > 0 && (
-            <div className="mt-2 grid gap-1 text-[13px] text-ink-600">
-              <span>This transfer</span>
-              <Address value={t.to.address} highlight={diff} trace />
-              <span className="mt-1">{contact.name} in your contacts</span>
-              <Address value={contact.address} highlight={diff} trace />
-            </div>
-          )}
-        </div>
-      )}
+    <Expand className="pt-3">
       <div className="rounded-[var(--radius-control)] bg-ivory-100 p-4 text-[14px] text-ink-700">
-        <p className="font-medium text-ink-900">On Solana right now</p>
         {result.kind === "token-mint" ? (
-          <div className="mt-2 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             {result.token && <TokenAvatar src={result.token.imageUrl} symbol={result.token.symbol} size={28} />}
             <p>
-              <b className="text-coral-700">This is a token&apos;s address{result.token ? ` (${result.token.name})` : ""}, not a person&apos;s wallet.</b>{" "}
-              Tokens don&apos;t send anything back.
+              <b className="text-coral-700">This is a token&apos;s address{result.token ? ` (${result.token.name})` : ""}, not a person&apos;s wallet.</b> Tokens don&apos;t send anything
+              back.
             </p>
           </div>
         ) : result.kind === "wallet" ? (
-          <p className="mt-1">An ordinary wallet that has been used before.</p>
+          <p>An ordinary wallet that has been used before.</p>
         ) : result.kind === "unused" ? (
-          <p className="mt-1">No activity yet. In Astute that&apos;s expected: practice addresses only exist here. In real life, be extra careful with an address that has never been used.</p>
+          <p>No activity yet. In Astute that&apos;s expected: practice addresses only exist here. In real life, be extra careful with an address that has never been used.</p>
         ) : result.kind === "program" ? (
-          <p className="mt-1">This is a program (an app on Solana), not a person&apos;s wallet.</p>
+          <p>This is a program (an app on Solana), not a person&apos;s wallet.</p>
         ) : (
-          <p className="mt-1">This account belongs to a program, not to a person&apos;s ordinary wallet.</p>
+          <p>This account belongs to a program, not to a person&apos;s ordinary wallet.</p>
         )}
         <p className="mt-2 text-[12px] text-ink-600">Live Solana account lookup · {formatDate(result.asOf)}</p>
       </div>
