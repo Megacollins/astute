@@ -58,7 +58,8 @@ export default function Home() {
         </Link>
       </header>
 
-      <section className="mx-auto grid max-w-5xl gap-10 px-5 pt-8 pb-12 sm:pt-16 lg:grid-cols-[1fr_400px] lg:items-start lg:gap-10">
+      {/* minmax(0, …): a long token name in the story must not widen the column past the screen */}
+      <section className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-8 pb-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10">
         <div>
         <Eyebrow className="animate-rise">Be smarter before you sign</Eyebrow>
         <h1 className="mt-5 max-w-[15ch] animate-rise text-[44px] leading-[1.02] [animation-delay:60ms] sm:text-[68px]">

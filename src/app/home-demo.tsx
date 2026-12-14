@@ -188,7 +188,7 @@ function SceneMessage({ c, wrong, phase }: { c: SpotCase; wrong: SpotToken; phas
         </div>
       )}
       {phase >= 3 && (
-        <ul className="mt-2 grid gap-1.5">
+        <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5">
           {c.tokens.map((t, i) => {
             const tapped = phase >= 4 && t === wrong;
             return (
